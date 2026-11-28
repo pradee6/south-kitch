@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>South Kitch · Rider</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/sk.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+.big{font:800 34px var(--serif)}.job{border-color:var(--acc)}.cd{font:800 40px var(--serif);color:var(--acc)}.step{display:flex;gap:10px;align-items:center;margin:4px 0 12px;color:var(--mut);font-size:13px}.step b{color:var(--acc)}.cash{background:rgba(246,185,59,.12);border:1px solid var(--acc);border-radius:12px;padding:12px;margin:10px 0}.otp{font:800 28px var(--serif);letter-spacing:.4em;text-align:center}
+
+/* ===== Rider dashboard (home) ===== */
+.tp-wl{display:block;line-height:1.25}
+.tp-wl b{display:block;font:800 22px/1.2 var(--sans);letter-spacing:-.02em}
+.tp-wl span{display:block;font:500 13.5px var(--sans);letter-spacing:0;color:var(--mut)}
+.tp-user{display:flex;align-items:center;gap:10px;padding-left:14px;margin-left:4px;border-left:1px solid var(--line2)}
+.tp-user b{font:600 14px var(--sans)}
+@media(max-width:640px){.tp-user b{display:none}.tp-wl b{font-size:18px}}
+.rd-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.rd-stat{display:flex;align-items:center;gap:14px;border-radius:16px;padding:16px 18px;border:1px solid rgba(0,0,0,.04);min-width:0}
+.rd-stat svg.ic{width:52px;height:52px;flex:none}
+.rd-stat .t{min-width:0;flex:1}
+.rd-stat .t b{display:block;font:800 28px/1.1 var(--sans);letter-spacing:-.03em;color:var(--ink)}
+.rd-stat .t span{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.rd-stat.s1{background:#fde8e6}.rd-stat.s2{background:#e4f6ec}.rd-stat.s3{background:#fff1dc}.rd-stat.s4{background:#ecebfb}
+.rd-stat .on{display:flex;align-items:center;gap:8px;font:800 22px var(--sans);color:var(--ink)}
+.rd-stat .dot{width:14px;height:14px;border-radius:50%;background:#22b455;flex:none}
+.rd-stat .dot.off{background:#b6a8a6}.rd-stat .dot.busy{background:#e0900b}
+.rd-stat select{margin-top:8px;min-height:34px;font-size:13px;padding:0 30px 0 10px;border-radius:9px;background-color:rgba(255,255,255,.7)}
+.rd-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.rd-grid{grid-template-columns:1fr}}
+.rd-col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.rd-card{background:#fff;border:1px solid rgba(217,52,43,.1);border-radius:var(--r);box-shadow:var(--sh1);overflow:hidden}
+.rd-card .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px}
+.rd-card .hd h3{display:flex;align-items:center;gap:10px;font-size:18px;margin:0}
+.rd-card .hd h3 svg{width:22px;height:22px;color:var(--acc);flex:none}
+.rd-ref{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--acc);color:var(--acc);background:#fff;min-height:38px;padding:0 16px;border-radius:10px}
+.rd-ref svg{width:17px;height:17px}
+.rd-ref:hover{background:var(--accsoft)}
+.rd-card .tw{border:0;border-radius:0;box-shadow:none;margin:0;border-top:1px solid #f6eae8}
+.rd-card th{background:#f4f4f6}
+.rd-card td .cd{font-size:15px}
+.rd-acc{display:inline-flex;align-items:center;gap:8px}
+.rd-acc svg{width:17px;height:17px}
+.rd-acc.pri{background:#d9342b;background-image:none;box-shadow:none;border-radius:9px}
+.rd-card .empty{border:0;border-radius:0;border-top:1px solid #f6eae8;padding:36px 16px}
+.rd-map{position:relative;border-top:1px solid #f6eae8;background:#eaf3e6}
+.rd-map svg{display:block;width:100%;height:auto}
+.rd-loc{padding:14px 20px 18px}
+.rd-loc summary{cursor:pointer}
+.rd-tips{background:linear-gradient(90deg,#fde8e6,#fff3f1);position:relative}
+.rd-tips .bd{padding:0 20px 18px;position:relative;z-index:1}
+.rd-tips ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:60%}
+.rd-tips li{display:flex;gap:10px;align-items:center;font-size:14px}
+.rd-tips li svg{width:20px;height:20px;flex:none;color:#22b455}
+.rd-tips .art{position:absolute;right:0;bottom:0;width:46%;max-width:300px;height:100%;opacity:.95}
+@media(max-width:560px){.rd-tips ul{max-width:100%}.rd-tips .art{opacity:.25}}
+.rd-act{list-style:none;margin:0;padding:0 20px 14px 26px;position:relative}
+.rd-act:before{content:"";position:absolute;left:25px;top:12px;bottom:22px;width:2px;background:#f1d9d5}
+.rd-act li{position:relative;display:flex;justify-content:space-between;gap:10px;padding:8px 0 8px 16px;font-size:14px}
+.rd-act li:before{content:"";position:absolute;left:-6px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.rd-act li small{color:var(--mut);white-space:nowrap}
+</style></head>
+<body><div id="root"></div>
+<script src="/sk.js"></script>
+<script>
+if (!window.SK) {
+  var m = location.protocol === "file:" ? "This page was opened as a file. Open it through the app instead: <b>http://localhost:8080/PORTAL</b>" : "The script <b>/sk.js</b> did not load. Rebuild the frontend so nginx has the new files: <b>docker compose up --build -d frontend</b>, then hard-refresh (Ctrl+Shift+R).";
+  document.getElementById("root").innerHTML = '<div style="font:16px/1.6 system-ui;color:#eee;background:#0a1310;min-height:100vh;padding:40px"><h2>South Kitch portal could not start</h2><p>' + m.replace("PORTAL", "rider") + "</p></div>";
+  throw new Error("sk.js missing");
+}
+const { $, esc, rs, api, act, toast, badge, when } = SK;
+const loc = { lat: null, lng: null, mode: "none", timer: null };
+let lastOffer = "", deadline = 0, cd = null, hist = null, histAt = 0;
+function beep() { try { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate([200, 100, 200]); const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 660; g.gain.value = .1; o.start(); setTimeout(() => { o.stop(); a.close(); }, 400); } catch (e) { /* ignore */ } }
+
+async function pushLoc() { if (loc.lat == null) return; await api("/rider/location", { method: "POST", body: { lat: loc.lat, lng: loc.lng } }).catch(() => {}); }
+function startHeartbeat() { clearInterval(loc.timer); loc.timer = setInterval(() => { if (loc.mode === "gps") readGps(); else pushLoc(); }, 20000); }
+function readGps(cb) {
+  if (!navigator.geolocation) return toast("This device has no GPS. Use a test location.", 1);
+  navigator.geolocation.getCurrentPosition((p) => { loc.lat = p.coords.latitude; loc.lng = p.coords.longitude; loc.mode = "gps"; pushLoc().then(() => cb && cb()); }, () => toast("Location permission denied. Use a test location instead.", 1), { enableHighAccuracy: true, timeout: 10000 });
+}
+window.useGps = () => { readGps(() => { toast("Location shared."); startHeartbeat(); }); };
+window.setTest = () => { const la = Number($("tlat").value), lo = Number($("tlng").value); if (!($("tlat").value && $("tlng").value) || Math.abs(la) > 90 || Math.abs(lo) > 180) return toast("Enter valid coordinates.", 1); loc.lat = la; loc.lng = lo; loc.mode = "test"; pushLoc().then(() => { toast("Test location set."); startHeartbeat(); }); };
+window.setOnline = (on) => act(async () => { if (on && loc.lat == null) { toast("Share your location first (GPS or test coordinates).", 1); $("sw").checked = false; return; } if (on) await pushLoc(); await api("/rider/availability", { method: "POST", body: { online: on, vehicle: $("veh").value } }); toast(on ? "You are online. Waiting for orders…" : "You are offline."); });
+window.setVeh = (v) => api("/rider/availability", { method: "POST", body: { online: $("sw").checked, vehicle: v } }).catch((e) => toast(e.message, 1));
+window.respond = (id, ok) => act(async () => { await api("/delivery-requests/" + id + "/" + (ok ? "accept" : "reject"), { method: "POST", body: {} }); toast(ok ? "Delivery accepted!" : "Offer declined."); window._tick(); });
+window.pickedUp = (id) => act(async () => { await api("/deliveries/" + id + "/picked-up", { method: "POST", body: {} }); toast("Pickup confirmed."); window._tick(); });
+window.delivered = (id) => act(async () => { await api("/deliveries/" + id + "/delivered", { method: "POST", body: { otp: $("otp").value.trim() } }); toast("Delivery complete. Great job!"); histAt = 0; window._tick(); });
+window.release = (id) => SK.modal(`<form onsubmit="event.preventDefault();doRelease('${id}',this.r.value)"><h2>Release this job?</h2><p class="hint">It will be offered to another rider.</p><label>Reason</label><select name="r"><option>Vehicle problem</option><option>Restaurant is too far</option><option>Personal emergency</option><option>Restaurant not ready for a long time</option></select><div class="acts" style="justify-content:flex-end"><button type="button" onclick="SK.closeModal()">Keep job</button><button class="dng">Release</button></div></form>`);
+window.doRelease = (id, r) => act(async () => { await api("/deliveries/" + id + "/release", { method: "POST", body: { reason: r } }); SK.closeModal(); toast("Job released."); window._tick(); });
+
+const nav = (j, stage) => { const q = stage === "pick" ? (j.pickupLat != null ? j.pickupLat + "," + j.pickupLng : j.restaurantName + " " + j.pickupAddress) : (j.dropLat != null ? j.dropLat + "," + j.dropLng : j.customerAddress); return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`; };
+
+/* ---------- inline SVG icons (stroke style, inherit colour) ---------- */
+const S = (p, x = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${x}>${p}</svg>`;
+const IC = {
+  bike: S('<circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M5.5 17l3-7h4l3 7M8.5 10 7.5 7H5M12.5 10l2-3h2.5"/>'),
+  list: S('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'),
+  refresh: S('<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>'),
+  pin: S('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  star: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.500l1.2-6.500L2.5 9.400l6.6-.9z"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.300l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  history: S('<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3 4v4.500h4.500M12 7.500V12l3 2"/>'),
+  ok: S('<path d="M5 12.500l4.5 4.500L19 7.5"/>')
+};
+const BIG = {
+  bike: `<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><g fill="#d9342b"><circle cx="13" cy="42" r="7" fill="none" stroke="#d9342b" stroke-width="4"/><circle cx="44" cy="42" r="7" fill="none" stroke="#d9342b" stroke-width="4"/><path d="M13 42l9-14h12l10 14h-6l-8-9H25l-6 9z"/><circle cx="33" cy="12" r="5"/><path d="M26 19l8-3 6 9-5 2-4-5-5 6z"/></g></svg>`,
+  wallet: `<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="12" width="40" height="32" rx="6" fill="#1b9a52"/><path d="M6 20c0-4 3-8 8-8h26l-4 6H6z" fill="#14803f"/><rect x="32" y="26" width="18" height="12" rx="4" fill="#26b462"/><circle cx="38" cy="32" r="2.6" fill="#fff"/></svg>`,
+  clock: `<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="none" stroke="#4b3fd1" stroke-width="4.5"/><path d="M28 15v14l9 6" fill="none" stroke="#4b3fd1" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+function mapSvg(on, label) {
+  return `<svg viewBox="0 0 400 260" role="img" aria-label="Your location"><rect width="400" height="260" fill="#eef3e8"/><path d="M318 0h82v260H300c20-60 22-130 18-260z" fill="#bcdcf7"/><g fill="#d8e8c8"><rect x="20" y="20" width="90" height="60" rx="8"/><rect x="150" y="150" width="80" height="70" rx="8"/></g><g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"><path d="M0 70h300M0 150h310M0 215h290M90 0v260M200 0v260M270 0v260"/></g><g fill="none" stroke="#f5c243" stroke-width="5" stroke-linecap="round"><path d="M0 110C80 100 140 140 220 120S290 70 320 40"/><path d="M60 260C90 200 150 190 215 170"/></g><g fill="none" stroke="#e3e0d8" stroke-width="2"><path d="M0 40h300M0 100h300M0 180h300M45 0v260M145 0v260M235 0v260"/></g><g transform="translate(200 128)"><ellipse cx="0" cy="22" rx="12" ry="4" fill="rgba(0,0,0,.18)"/><path d="M0 22C-14 6-18-4-18-12a18 18 0 0 1 36 0c0 8-4 18-18 34z" fill="#d9342b"/><circle cx="0" cy="-12" r="6.5" fill="#fff"/></g><g transform="translate(110 36)"><rect width="180" height="46" rx="14" fill="#fff" stroke="#eadcd9"/><path d="M82 46l8 10 8-10z" fill="#fff"/><g transform="translate(14 11)" style="color:#d9342b"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M5.5 17l3-7h4l3 7M8.5 10 7.5 7H5M12.5 10l2-3h2.5"/></svg></g><text x="48" y="20" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="600" fill="#1c1414">${label}</text><text x="48" y="36" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="600" fill="#1c1414">${on ? "Ready for orders" : "Go online to start"}</text></g></svg>`;
+}
+const tipsArt = `<svg class="art" viewBox="0 0 300 140" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><g fill="#f7c4bf"><rect x="20" y="50" width="26" height="90"/><rect x="52" y="20" width="30" height="120"/><rect x="88" y="60" width="24" height="80"/><rect x="118" y="30" width="28" height="110"/><rect x="152" y="70" width="30" height="70"/></g><g stroke="#e8453c" stroke-width="3" stroke-linecap="round"><path d="M10 112h40M24 124h30"/></g><g transform="translate(150 28)"><circle cx="30" cy="80" r="17" fill="none" stroke="#c3281f" stroke-width="7"/><circle cx="106" cy="80" r="17" fill="none" stroke="#c3281f" stroke-width="7"/><path d="M30 80c4-22 20-30 40-30h22l14 30z" fill="#e8453c"/><rect x="38" y="58" width="34" height="14" rx="4" fill="#c3281f"/><circle cx="82" cy="14" r="11" fill="#ffb199"/><path d="M70 10a12 12 0 0 1 24 0z" fill="#f08a2c"/><path d="M68 28h28l8 22H72z" fill="#f08a2c"/><path d="M92 50l14-20 8 6-10 24z" fill="#f08a2c"/></g></svg>`;
+
+function draw(s, hs) {
+  const a = s.availability, online = a.status !== "OFFLINE", busy = a.status === "ON_DELIVERY";
+  const locTxt = loc.lat == null && a.lat == null ? "No location yet" : (a.locationAgeSec != null ? `Updated ${a.locationAgeSec}s ago` : "Location set");
+  const la = loc.lat ?? a.lat, lo = loc.lng ?? a.lng;
+  const stat = online ? (busy ? "On delivery" : "Online") : "Offline";
+  let h = `<div class="rd-stats">
+    <div class="rd-stat s1">${BIG.bike}<div class="t"><b>${s.today.deliveries}</b><span>Today's deliveries</span></div></div>
+    <div class="rd-stat s2">${BIG.wallet}<div class="t"><b>${rs(s.today.earnings)}</b><span>Today's earnings</span></div></div>
+    <div class="rd-stat s3"><div class="t"><div class="on"><i class="dot ${online ? (busy ? "busy" : "") : "off"}"></i>${stat}<label class="sw" style="margin:0 0 0 auto"><input type="checkbox" id="sw" ${online ? "checked" : ""} ${busy ? "disabled" : ""} onchange="setOnline(this.checked)" aria-label="Go online"><span></span></label></div><span>Current status</span><select id="veh" onchange="setVeh(this.value)" aria-label="Vehicle">${["BIKE", "SCOOTER", "BICYCLE", "CAR"].map((v) => `<option ${a.vehicle === v ? "selected" : ""}>${v}</option>`).join("")}</select></div></div>
+    <div class="rd-stat s4">${BIG.clock}<div class="t"><b style="font-size:22px">${locTxt}</b><span>${badge(a.status)}</span></div></div>
+  </div><div class="rd-grid"><div class="rd-col">`;
+
+  /* offers + active job */
+  h += `<div class="rd-card"><div class="hd"><h3>${IC.list}${s.offer ? "New delivery request" : "Available delivery orders"}</h3><button class="rd-ref" onclick="window._tick()">${IC.refresh}Refresh</button></div>`;
+  if (s.offer) {
+    const o = s.offer;
+    if (o.requestId !== lastOffer) { lastOffer = o.requestId; deadline = Date.now() + o.secondsLeft * 1000; beep(); }
+    h += `<div class="tw"><table><thead><tr><th>Restaurant</th><th>Pickup</th><th>Distance</th><th>You earn</th><th>Time left</th><th>Action</th></tr></thead><tbody><tr><td class="wrap"><b>${esc(o.restaurantName)}</b></td><td class="wrap">${esc(o.pickupAddress || "Address not provided")}</td><td>${o.pickupKm == null ? "Unknown" : o.pickupKm + " km"}</td><td><b>${rs(o.expectedPay)}</b></td><td><span class="cd" id="cd">${o.secondsLeft}s</span></td><td><div class="row" style="flex-wrap:nowrap"><button class="dng sm" onclick="respond('${o.requestId}',false)">Decline</button><button class="pri rd-acc" onclick="respond('${o.requestId}',true)">${IC.bike}Accept</button></div></td></tr></tbody></table></div>`;
+  } else {
+    lastOffer = "";
+    if (!s.job) h += online ? `<div class="empty"><b>Waiting for orders</b>Keep this screen open. New requests appear here with a sound.</div>` : `<div class="empty"><b>Go online to get orders</b>Share your location, then switch the toggle on.</div>`;
+    else h += `<div class="empty"><b>You have an active delivery</b>Finish it below to receive new requests.</div>`;
+  }
+  h += `</div>`;
+
+  if (s.job) {
+    const j = s.job, pick = j.deliveryStatus === "ASSIGNED";
+    h += `<div class="card job" style="margin:0"><p class="step"><b>${pick ? "STEP 1 · PICK UP" : "STEP 2 · DELIVER"}</b> Order ${esc(j.orderId)}</p>`;
+    if (pick) {
+      h += `<h3>${esc(j.restaurantName)}</h3><p class="hint">${esc(j.pickupAddress || "")}</p><p style="margin:10px 0">${j.orderStatus === "READY" ? badge("READY", "Ready for pickup") : badge("PREPARING", "Still being prepared")}</p><ul style="padding-left:18px;margin:6px 0">${j.items.map((i) => `<li>${esc(i.name)} × ${i.qty}</li>`).join("")}</ul><a href="${nav(j, "pick")}" target="_blank" rel="noopener"><button class="full" style="margin:6px 0">Navigate to restaurant</button></a><button class="pri full lg" ${j.orderStatus === "READY" ? "" : "disabled"} onclick="pickedUp('${j.deliveryId}')">I picked up the order</button><button class="gh full sm" style="margin-top:10px" onclick="release('${j.deliveryId}')">I can't do this delivery</button>`;
+    } else {
+      h += `<h3>Deliver to customer</h3><p style="margin:6px 0">${esc(j.customerAddress)}</p>${j.note ? `<p class="hint">Note: ${esc(j.note)}</p>` : ""}${j.collect ? `<div class="cash"><b>Collect cash: ${rs(j.collect)}</b><br><span class="hint">Cash on delivery</span></div>` : '<p class="hint" style="margin:8px 0">Already paid online.</p>'}<a href="${nav(j, "drop")}" target="_blank" rel="noopener"><button class="full" style="margin:6px 0">Navigate to customer</button></a><label>Ask the customer for their 4-digit delivery code</label><input id="otp" class="otp" inputmode="numeric" maxlength="4" placeholder="••••"><button class="pri full lg" style="margin-top:12px" onclick="delivered('${j.deliveryId}')">Complete delivery</button>`;
+    }
+    h += "</div>";
+  }
+
+  /* quick tips */
+  h += `<div class="rd-card rd-tips"><div class="hd"><h3><span style="color:#d9342b;display:inline-flex;width:24px;height:24px">${IC.star}</span>Quick tips</h3></div><div class="bd"><ul>${["Accept orders near your location for faster deliveries", "Keep your GPS enabled for better service", "Deliver on time to earn more"].map((t) => `<li>${IC.check}<span>${t}</span></li>`).join("")}</ul></div>${tipsArt}</div>`;
+  h += `</div><div class="rd-col">`;
+
+  /* location */
+  h += `<div class="rd-card"><div class="hd"><h3>${IC.pin}Your location</h3></div><div class="rd-map">${mapSvg(online, online ? "You are online" : "You are offline")}</div>
+  <details class="rd-loc" ${la == null ? "open" : ""}><summary class="hint">Location sharing${la != null ? " · " + Number(la).toFixed(4) + ", " + Number(lo).toFixed(4) : ""}</summary><p class="hint" style="margin-top:8px">Privacy: we use your location only while you are online, to match you with nearby orders. The customer sees your position only after you accept a delivery. Your browser asks permission only when you press “Use my GPS”.</p><div class="row" style="margin:10px 0"><button class="sm" onclick="useGps()">Use my GPS</button></div><p class="hint">No GPS (testing on a laptop)? Enter coordinates:</p><div class="two" style="margin-top:6px"><input id="tlat" placeholder="Latitude" value="${a.lat ?? ""}"><input id="tlng" placeholder="Longitude" value="${a.lng ?? ""}"></div><button class="sm" style="margin-top:8px" onclick="setTest()">Set test location</button></details></div>`;
+
+  /* recent activity */
+  const rows = (hs || []).slice(0, 4);
+  h += `<div class="rd-card"><div class="hd"><h3>${IC.history}Recent activity</h3></div>${rows.length ? `<ul class="rd-act">${rows.map((x) => `<li><span>Delivered order ${esc(x.orderId)} · ${esc(x.restaurantName)}</span><small>${when(x.deliveredAt)}</small></li>`).join("")}</ul>` : '<p class="hint" style="padding:0 20px 18px">No deliveries yet. Your finished orders will show here.</p>'}</div>`;
+  h += `</div></div>`;
+  return h;
+}
+async function viewHome(el, ctx) {
+  let busyTyping = false;
+  window._tick = async () => {
+    const s = await api("/rider/state");
+    if (Date.now() - histAt > 30000) { histAt = Date.now(); try { hist = await api("/rider/history"); } catch (e) { /* keep old */ } }
+    if (loc.lat == null && s.availability.lat != null) { loc.lat = s.availability.lat; loc.lng = s.availability.lng; loc.mode = "test"; }
+    if (document.activeElement && ["otp", "tlat", "tlng"].includes(document.activeElement.id)) { busyTyping = true; } else busyTyping = false;
+    if (!busyTyping) el.innerHTML = draw(s, hist);
+    if (s.availability.status !== "OFFLINE" && !loc.timer) startHeartbeat();
+    clearInterval(cd); if (s.offer) cd = setInterval(() => { const n = Math.max(0, Math.ceil((deadline - Date.now()) / 1000)), c = $("cd"); if (c) c.textContent = n + "s"; if (n <= 0) { clearInterval(cd); window._tick(); } }, 500);
+  };
+  ctx.poll(window._tick, 3000);
+}
+async function viewEarnings(el, ctx) {
+  ctx.poll(async () => {
+    const [e, h] = await Promise.all([api("/finance/rider/earnings"), api("/rider/history")]), t = e.totals;
+    el.innerHTML = `<div class="stats"><div class="stat good"><span>Total earned</span><b>${rs(t.net)}</b></div><div class="stat"><span>Waiting for payout</span><b>${rs(t.unsettled)}</b></div><div class="stat"><span>Paid out</span><b>${rs(t.paid)}</b></div></div><h3 style="margin-bottom:10px">Recent deliveries</h3>${h.length ? h.map((x) => `<div class="card" style="padding:12px"><div class="row sp"><b>${esc(x.restaurantName)}</b><span class="price">+${rs(x.earned)}</span></div><p class="hint">${esc(x.orderId)} · ${when(x.deliveredAt)}</p></div>`).join("") : '<div class="empty"><b>No deliveries yet</b></div>'}<h3 style="margin:18px 0 10px">Payouts</h3>${e.settlements.length ? e.settlements.map((s) => `<div class="card" style="padding:12px"><div class="row sp"><b>${rs(s.amount)}</b>${badge(s.status)}</div><p class="hint">${when(s.at)} ${s.reference ? "· ref " + esc(s.reference) : ""}</p></div>`).join("") : '<p class="hint">No payouts yet.</p>'}`;
+  }, 10000);
+}
+async function viewDeliveries(el, ctx) {
+  ctx.poll(async () => {
+    const h = await api("/rider/history");
+    el.innerHTML = h.length ? `<div class="tw"><table><thead><tr><th>Order</th><th>Restaurant</th><th>Delivered</th><th>Earned</th></tr></thead><tbody>${h.map((x) => `<tr><td>${esc(x.orderId)}</td><td>${esc(x.restaurantName)}</td><td>${when(x.deliveredAt)}</td><td class="price">+${rs(x.earned)}</td></tr>`).join("")}</tbody></table></div>` : '<div class="empty"><b>No deliveries yet</b>Completed deliveries will appear here.</div>';
+  }, 15000);
+}
+async function viewAccount(el) { await SK.securityCard(el); }
+async function viewHelp(el) {
+  const list = async () => { const t = await api("/support"); $("tk").innerHTML = t.map((x) => `<div class="card" style="padding:12px"><div class="row sp"><b>#${x.id} ${esc(x.category)}</b>${badge(x.status)}</div><p class="hint">${esc(x.message)}</p>${x.reply ? `<p style="margin-top:6px"><b>Reply:</b> ${esc(x.reply)}</p>` : ""}</div>`).join("") || '<p class="hint">No tickets yet.</p>'; };
+  el.innerHTML = `<div class="card"><h3>Contact support</h3><form id="sf"><label>Category</label><select name="category"><option>Delivery problem</option><option>Payout question</option><option>Account</option><option>Other</option></select><label>Message</label><textarea name="message" required minlength="5" maxlength="500"></textarea><button class="pri full" style="margin-top:12px">Send</button></form></div><h3 style="margin-bottom:10px">Your tickets</h3><div id="tk"></div>`;
+  $("sf").onsubmit = (e) => { e.preventDefault(); act(async () => { await api("/support", { method: "POST", body: Object.fromEntries(new FormData(e.target)) }); e.target.reset(); toast("Ticket sent."); list(); }); };
+  await list();
+}
+/* Layout: "desktop" = sidebar + top bar (collapses to a top nav on phones). */
+SK.run({ role: "rider", mode: "desktop", title: "Rider", brandSub: "Good food. Good mood.", bell: true,
+  onStart: (ctx) => {
+    const n = ctx.me.name || "Rider", top = document.querySelector(".topr"), vt = $("vt");
+    if (top) top.insertAdjacentHTML("beforeend", `<div class="tp-user"><span class="av">${SK.ini(n)}</span><b>${esc(n)}</b></div>`);
+    if (vt) new MutationObserver(() => { if (vt.textContent.trim() === "Dashboard" && !vt.querySelector(".tp-wl")) vt.innerHTML = '<span class="tp-wl"><b>Welcome back, Rider!</b><span>Keep delivering happiness 😊</span></span>'; }).observe(vt, { childList: true, characterData: true, subtree: true });
+  },
+  login: { title: "Rider login", subtitle: "Log in with your mobile number or email. New riders create an account, add documents, and wait for approval.", idLabel: "Mobile number or email", register: true, otp: true,
+    registerTitle: "Become a delivery partner", registerSub: "Create your account. Next you will add your vehicle, licence, ID and payout details.",
+    registerFields: [{ name: "name", label: "Full name", required: 1, max: 100, auto: "name" }, { name: "phone", label: "Mobile number", required: 1, pattern: "[0-9]{10}", inputmode: "numeric", max: 10, placeholder: "10-digit number" }, { name: "email", label: "Email", type: "email", auto: "email" }, { name: "password", label: "Password", type: "password", required: 1, auto: "new-password", hint: SK.PWHINT }] },
+  views: [{ id: "home", label: "Dashboard", icon: "home", render: viewHome }, { id: "deliveries", label: "Deliveries", icon: "bike", render: viewDeliveries }, { id: "earnings", label: "Earnings", icon: "wallet", render: viewEarnings }, { id: "account", label: "Account", icon: "user", render: viewAccount }, { id: "help", label: "Help", icon: "help", render: viewHelp }] });
+</script></body></html>

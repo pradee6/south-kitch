@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700" role="img" aria-labelledby="title desc">
+<title id="title">South Kitchen delivery rider illustration</title><desc id="desc">A delivery partner riding a scooter with a red insulated food bag and floating route navigation elements in a modern vector style.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#FFF8F6"/><stop offset="1" stop-color="#F9DED8"/></linearGradient>
+ <linearGradient id="red" x2="0" y2="1"><stop stop-color="#F04A3F"/><stop offset="1" stop-color="#BE2520"/></linearGradient>
+ <filter id="ds" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#8B342B" flood-opacity=".17"/></filter>
+</defs>
+<rect width="900" height="700" rx="34" fill="url(#bg)"/>
+<circle cx="720" cy="130" r="170" fill="#F7C9C1" opacity=".62"/>
+<path d="M0 560Q180 500 360 550T900 535V700H0Z" fill="#F2C6BF" opacity=".5"/>
+<!-- route path -->
+<path d="M85 480C180 385 260 515 360 420S550 330 635 400 760 465 835 350" fill="none" stroke="#E8AAA0" stroke-width="9" stroke-linecap="round" stroke-dasharray="3 20"/>
+<g transform="translate(735 350)" filter="url(#ds)"><path d="M0-45C-25-45-43-27-43-4c0 33 43 75 43 75S43 29 43-4C43-27 25-45 0-45Z" fill="#D9342B"/><circle cy="-5" r="15" fill="#fff"/></g>
+<!-- scooter and rider -->
+<g filter="url(#ds)">
+ <!-- wheels -->
+ <circle cx="270" cy="535" r="68" fill="#2E3035"/><circle cx="270" cy="535" r="38" fill="#DCE0E2"/><circle cx="270" cy="535" r="13" fill="#777F85"/>
+ <circle cx="650" cy="535" r="68" fill="#2E3035"/><circle cx="650" cy="535" r="38" fill="#DCE0E2"/><circle cx="650" cy="535" r="13" fill="#777F85"/>
+ <!-- scooter body -->
+ <path d="M265 505Q300 440 390 438L505 442Q555 445 590 492L625 520H420Q365 520 330 500Z" fill="url(#red)" stroke="#B72721" stroke-width="5"/>
+ <path d="M420 444Q440 395 505 395Q562 395 580 460L530 480H420Z" fill="#F8F8F7" stroke="#D9342B" stroke-width="5"/>
+ <path d="M390 438L350 390H305" fill="none" stroke="#30343A" stroke-width="13" stroke-linecap="round"/>
+ <path d="M303 390l-18-22" stroke="#30343A" stroke-width="12" stroke-linecap="round"/>
+ <path d="M580 463l45-35" stroke="#30343A" stroke-width="12" stroke-linecap="round"/>
+ <rect x="610" y="420" width="40" height="14" rx="7" fill="#F7D66B"/>
+ <path d="M405 500h110" stroke="#F7B4AA" stroke-width="7" stroke-linecap="round"/>
+ <!-- rider legs -->
+ <path d="M450 382Q420 430 390 468L465 495Q510 455 530 420Z" fill="#30343A"/>
+ <path d="M500 385Q535 420 560 465L610 470Q585 405 550 365Z" fill="#30343A"/>
+ <!-- rider torso -->
+ <path d="M395 260Q440 230 505 260L555 380Q510 425 430 400L370 335Z" fill="#D9342B"/>
+ <path d="M405 280Q365 315 350 360L390 385Q430 335 450 300Z" fill="#D99672"/>
+ <!-- neck and head -->
+ <rect x="440" y="210" width="55" height="70" rx="22" fill="#C98260"/>
+ <ellipse cx="468" cy="190" rx="63" ry="72" fill="#D99672"/>
+ <!-- helmet -->
+ <path d="M405 190Q390 105 465 92Q540 94 540 174L520 190Q495 155 455 155Q430 155 405 190Z" fill="#D9342B" stroke="#B92721" stroke-width="5"/>
+ <path d="M470 153Q525 145 553 178L542 194Q500 181 468 188Z" fill="#34383E"/>
+ <path d="M430 205q14-9 27 0" stroke="#50332D" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M485 205q14-9 27 0" stroke="#50332D" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M454 235q20 15 39 0" stroke="#8E443B" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <!-- backpack -->
+ <rect x="535" y="250" width="105" height="125" rx="20" fill="url(#red)" stroke="#B92721" stroke-width="5" transform="rotate(8 535 250)"/>
+ <path d="M555 270h65v60h-65Z" fill="#fff" opacity=".95" transform="rotate(8 555 270)"/>
+ <path d="M575 286h27M575 302h27" stroke="#D9342B" stroke-width="5" stroke-linecap="round"/>
+ <path d="M555 250q25-35 58-5" fill="none" stroke="#B92721" stroke-width="12" stroke-linecap="round"/>
+</g>
+<!-- floating navigation card -->
+<g filter="url(#ds)" transform="translate(75 145)">
+ <rect width="230" height="125" rx="20" fill="#fff"/>
+ <text x="22" y="30" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#876E69">NEXT DELIVERY</text>
+ <text x="22" y="61" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#241A19">1.2 km away</text>
+ <path d="M22 87h185" stroke="#F3E4E0" stroke-width="8" stroke-linecap="round"/>
+ <path d="M22 87h115" stroke="#D9342B" stroke-width="8" stroke-linecap="round"/>
+ <circle cx="194" cy="87" r="10" fill="#D9342B" stroke="#fff" stroke-width="4"/>
+</g>
+<g transform="translate(755 570)" filter="url(#ds)"><circle r="43" fill="#fff"/><path d="M-18 2h36M0-16v36" stroke="#D9342B" stroke-width="6" stroke-linecap="round"/></g>
+</svg>

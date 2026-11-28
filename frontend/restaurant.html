@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>South Kitch · Restaurant Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/sk.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+/* ===== Dashboard + top bar + sidebar promo (self-contained) ===== */
+.tp-wl{display:block;line-height:1.25}
+.tp-wl b{display:block;font:800 22px/1.2 var(--sans);letter-spacing:-.02em}
+.tp-wl span{display:block;font:500 13.5px var(--sans);letter-spacing:0;color:var(--mut)}
+.tp-user{display:flex;align-items:center;gap:10px;padding-left:14px;margin-left:4px;border-left:1px solid var(--line2)}
+.tp-user b{font:600 14px var(--sans)}
+@media(max-width:640px){.tp-user b{display:none}.tp-wl b{font-size:18px}}
+.rs-banner{position:relative;overflow:hidden;border-radius:20px;min-height:170px;padding:30px 34px;color:#fff;background:linear-gradient(100deg,#a80f15 0%,#d4141c 55%,#8f0d12 100%);display:flex;align-items:center;margin-bottom:18px;box-shadow:0 14px 34px rgba(170,20,25,.28)}
+.rs-banner .tx{position:relative;z-index:2;max-width:52%}
+.rs-banner h2{color:#fff;font:800 clamp(24px,3vw,36px)/1.12 var(--sans);letter-spacing:-.035em;margin:0 0 8px}
+.rs-banner h2 em{font-style:normal;color:#ffd23f;display:block}
+.rs-banner p{margin:0 0 16px;color:rgba(255,255,255,.92)}
+.rs-banner .art{position:absolute;right:0;bottom:0;height:100%;width:48%;z-index:1}
+.rs-btn{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#171212;border:0;border-radius:999px;min-height:44px;padding:0 22px;font-weight:700}
+.rs-btn:hover{background:#fff1ee;color:var(--acc)}.rs-btn svg{width:17px;height:17px}
+.rs-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:18px}
+.rs-stat{display:flex;align-items:center;gap:14px;border-radius:18px;padding:18px 20px;border:1px solid rgba(0,0,0,.04)}
+.rs-stat svg.ic{width:54px;height:54px;flex:none}
+.rs-stat b{display:block;font:800 28px/1.1 var(--sans);letter-spacing:-.03em}
+.rs-stat span{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.rs-stat.a{background:#fde8e6}.rs-stat.b{background:#e4f6ec}.rs-stat.c{background:#fff1dc}.rs-stat.d{background:#ecebfb}
+.rs-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-bottom:18px;align-items:start}
+@media(max-width:980px){.rs-grid,.rs-grid.q{grid-template-columns:1fr!important}.rs-banner .tx,.rs-promo .tx{max-width:100%}.rs-banner .art,.rs-promo .art{opacity:.25}}
+.rs-card{background:#fff;border:1px solid #f3e4e1;border-radius:20px;box-shadow:var(--sh1);overflow:hidden}
+.rs-card .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px}
+.rs-card .hd h3{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;margin:0}
+.rs-card .hd h3 svg{width:22px;height:22px;color:var(--acc)}
+.rs-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #efdfdc;border-radius:999px;min-height:36px;padding:0 14px;font-size:13px;font-weight:600;background:#fff}
+.rs-chart{padding:0 12px 14px}.rs-chart svg{display:block;width:100%;height:auto}
+.rs-card .tw{border:0;border-radius:0;box-shadow:none;margin:0;border-top:1px solid #f6eae8}
+.rs-card th{background:#f4f4f6}
+.rs-quick{background:linear-gradient(90deg,#fde8e6,#fff3f1)}
+.rs-qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;padding:0 20px 20px}
+.rs-qa button{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:88px;border-radius:14px;border:1px solid #f3d6d2;background:#fff;color:var(--ink);font-size:13px;padding:10px}
+.rs-qa button svg{width:28px;height:28px;color:var(--acc)}
+.rs-promo{position:relative;background:linear-gradient(90deg,#fde8e6,#fff3f1);min-height:150px;display:flex;align-items:center;padding:20px 24px}
+.rs-promo .tx{position:relative;z-index:2;max-width:55%}
+.rs-promo h3{font:800 22px/1.2 var(--sans);margin:0 0 4px}.rs-promo h3 em{font-style:normal;color:var(--acc)}
+.rs-promo p{margin:0 0 12px;color:var(--mut)}
+.rs-promo .art{position:absolute;right:0;bottom:0;height:100%;width:46%}
+.rs-promo .rs-btn{background:var(--acc);color:#fff;min-height:38px;font-size:13px;padding:0 16px}
+.rs-promo .rs-btn:hover{background:var(--acc2);color:#fff}
+.sb-promo{margin:10px 0 4px;border-radius:18px;padding:12px 14px 16px;background:linear-gradient(180deg,#fde8e6,#fff3f1);text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.sb-promo svg.art{width:100%;height:auto;max-height:84px}
+.sb-promo b{font:800 17px var(--sans)}.sb-promo span{font-size:12.5px;color:var(--mut)}
+.sb-promo .rs-btn{background:var(--acc);color:#fff;min-height:36px;font-size:13px;padding:0 16px;margin-top:8px}
+@media(max-width:900px),(max-height:820px){.sb-promo{display:none}}
+</style>
+</head>
+<body><div id="root"></div>
+<script src="/sk.js"></script>
+<script>
+if (!window.SK) {
+  var m = location.protocol === "file:" ? "This page was opened as a file. Open it through the app instead: <b>http://localhost:8080/PORTAL</b>" : "The script <b>/sk.js</b> did not load. Rebuild the frontend so nginx has the new files: <b>docker compose up --build -d frontend</b>, then hard-refresh (Ctrl+Shift+R).";
+  document.getElementById("root").innerHTML = '<div style="font:16px/1.6 system-ui;color:#eee;background:#0a1310;min-height:100vh;padding:40px"><h2>South Kitch portal could not start</h2><p>' + m.replace("PORTAL", "restaurant") + "</p></div>";
+  throw new Error("sk.js missing");
+}
+const { $, esc, rs, api, act, toast, badge, when, ic } = SK;
+let known = null, rest = null;
+// After approval, create the restaurant record from the application details (name, cuisine, address)
+async function ensureRestaurant() {
+  try { await api("/my/restaurant"); return; } catch (e) { /* not created yet */ }
+  try {
+    const me = await api("/auth/me"); if (!me.profile) return;
+    await api("/restaurants", { method: "POST", body: { name: me.profile.businessName, cuisine: me.profile.cuisine } });
+    await api("/my/restaurant", { method: "PUT", body: { address: me.profile.address, phone: me.phone || "" } });
+  } catch (e) { /* owner can finish in Profile */ }
+}
+const PAL = ["#0f7b4f", "#b4531a", "#6d3fc0", "#0e6a9a", "#a3205e", "#8a6410"];
+const col = (s) => { let h = 0; for (const c of String(s || "")) h += c.charCodeAt(0); return PAL[h % PAL.length]; };
+function beep() { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = .08; o.start(); setTimeout(() => { o.stop(); a.close(); }, 350); } catch (e) { /* audio blocked */ } }
+const setStatus = (id, body) => act(async () => { await api("/orders/" + id + "/status", { method: "PATCH", body }); SK.closeModal(); toast("Order updated."); refreshOrders(); });
+window.accept = (id) => SK.modal(`<form onsubmit="event.preventDefault();setStatus('${id}',{status:'ACCEPTED',prepMinutes:Number(this.m.value)})"><h2>Accept order ${esc(id)}</h2><p class="hint">Tell the customer and the rider how long the food will take.</p><label>Preparation time</label><select name="m"><option>10</option><option>15</option><option selected>20</option><option>30</option><option>45</option><option>60</option></select><div class="acts" style="justify-content:flex-end"><button type="button" onclick="SK.closeModal()">Cancel</button><button class="pri">Accept order</button></div></form>`);
+window.reject = (id) => SK.modal(`<form onsubmit="event.preventDefault();setStatus('${id}',{status:'REJECTED',reason:this.r.value})"><h2>Reject order ${esc(id)}</h2><label>Reason (shown to the customer)</label><select name="r"><option>Item sold out</option><option>Kitchen is too busy</option><option>Closing soon</option><option>Unable to deliver to this area</option></select><div class="acts" style="justify-content:flex-end"><button type="button" onclick="SK.closeModal()">Cancel</button><button class="dng">Reject order</button></div></form>`);
+window.setStatus = setStatus;
+
+function card(o) {
+  const items = o.items.map((i) => `<li>${esc(i.name)} × ${i.qty}</li>`).join("");
+  let a = "", note = "";
+  if (o.status === "PLACED") a = `<button class="pri sm" onclick="accept('${o.id}')">Accept</button><button class="dng sm" onclick="reject('${o.id}')">Reject</button>`;
+  if (o.status === "ACCEPTED") a = `<button class="pri sm" onclick="setStatus('${o.id}',{status:'PREPARING'})">Start preparing</button>`;
+  if (o.status === "PREPARING") a = `<button class="pri sm" onclick="setStatus('${o.id}',{status:'READY'})">Mark ready for pickup</button>`;
+  const d = o.delivery;
+  if (["ACCEPTED", "PREPARING", "READY", "PICKED_UP"].includes(o.status)) note = d && d.riderName ? `🛵 ${esc(d.riderName)} ${o.status === "PICKED_UP" ? "picked this up" : "is assigned"}` : `Finding a rider… (${esc(d ? d.status.replace(/_/g, " ").toLowerCase() : "waiting")})`;
+  const done = ["DELIVERED", "REJECTED", "CANCELLED"].includes(o.status) ? `<div style="margin-bottom:6px">${badge(o.status)}</div>` : "";
+  return `<div class="oc ${o.status === "PLACED" ? "new" : ""}">${done}<div class="h"><b>${esc(o.id)}</b><span class="b">${rs(o.total)}</span></div><ul>${items}</ul>${o.note ? `<p class="hint">Note: ${esc(o.note)}</p>` : ""}<p class="hint">${esc(o.paymentMethod)} · ${esc(o.paymentStatus)} · ${when(o.createdAt)}${o.prepMinutes ? " · " + o.prepMinutes + " min" : ""}</p>${note ? `<p class="hint" style="margin-top:6px;color:var(--acc)">${note}</p>` : ""}${o.commission ? `<p class="hint">Commission ${o.commission.rate}% = ${rs(o.commission.amount)}</p>` : ""}<div class="acts">${a}</div></div>`;
+}
+let refreshOrders = () => {};
+async function viewOrders(el, ctx) {
+  await window._ready;
+  el.innerHTML = '<div id="warn"></div><div class="kan" id="kan"></div>';
+  refreshOrders = async () => {
+    const o = await api("/orders");
+    const fresh = o.filter((x) => x.status === "PLACED").length;
+    if (known !== null && fresh > known) { beep(); toast("New order received!"); }
+    known = fresh; ctx.badge("orders", fresh);
+    const by = (f) => o.filter((x) => f.includes(x.status));
+    const colm = (t, list) => `<div class="col"><h3>${t}<span>${list.length}</span></h3>${list.length ? list.map(card).join("") : '<p class="hint">Nothing here</p>'}</div>`;
+    $("kan").innerHTML = colm("New", by(["PLACED"])) + colm("Kitchen", by(["ACCEPTED", "PREPARING"])) + colm("Ready / on the way", by(["READY", "PICKED_UP"])) + colm("Completed", by(["DELIVERED", "REJECTED", "CANCELLED"]).slice(0, 12));
+  };
+  api("/my/restaurant").then((r) => { if (!r.restaurant.isOpen) $("warn").innerHTML = '<div class="card" style="border-color:var(--red)"><b>Your restaurant is closed.</b> Customers cannot order. Open it from Profile.</div>'; }).catch(() => { $("warn").innerHTML = '<div class="card">Set up your restaurant in <b>Profile</b> before taking orders.</div>'; });
+  ctx.poll(refreshOrders, 3000);
+}
+
+async function viewMenu(el) {
+  await window._ready;
+  let r; try { r = await api("/my/restaurant"); } catch (e) { el.innerHTML = '<div class="empty"><b>Create your restaurant first</b>Open the Profile tab to set it up.</div>'; return; }
+  rest = r.restaurant;
+  const draw = (r) => {
+    window._dishes = Object.fromEntries(r.dishes.map((d) => [d.id, d]));
+    el.innerHTML = `<div class="card"><h3>Add a dish</h3><form id="df"><div class="two"><div><label>Name</label><input name="name" required></div><div><label>Price (₹)</label><input name="price" type="number" min="1" max="10000" step="0.01" required></div></div><label>Description</label><input name="description"><div class="two"><div><label>Category</label><input name="category" value="Tiffin"></div><div><label>Photo (JPEG, PNG, WebP · max 5 MB)</label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div></div><label class="chk"><input type="checkbox" name="veg" checked> Vegetarian</label><button class="pri" style="margin-top:14px">Save dish</button></form></div>
+    <div class="row sp"><h2>Your dishes (${r.dishes.length})</h2></div><br>${r.dishes.length ? '<div class="grid">' + r.dishes.map((x) => `<div class="dish">${x.imageUrl ? `<img src="${esc(x.imageUrl)}" alt="${esc(x.name)}">` : `<div class="ph" style="background:linear-gradient(135deg,${col(x.name)},${col(x.name + "x")})">${SK.ini(x.name)}</div>`}<div class="cb"><div class="row" style="gap:8px"><span class="v" style="color:${x.veg ? "#2fbf6c" : "#e0452f"}"></span><b>${esc(x.name)}</b>${x.available ? "" : badge("PENDING", "Hidden")}</div><span class="hint">${esc(x.category)} · ${esc(x.description)}</span><div class="row sp" style="margin-top:auto"><span class="price">${rs(x.price)}</span></div><div class="acts"><button class="sm" onclick="editDish('${x.id}')">Edit / price</button><button class="sm" onclick="toggleDish('${x.id}',${!x.available})">${x.available ? "Hide" : "Show"}</button><button class="sm dng" onclick="delDish('${x.id}')">Delete</button></div></div></div>`).join("") + "</div>" : '<div class="empty"><b>No dishes yet</b>Add your first dish above.</div>'}`;
+    $("df").onsubmit = (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); act(async () => { const url = (await upload(d.photo)) || ""; await api("/dishes", { method: "POST", body: { name: d.name, description: d.description || "", price: Number(d.price), category: d.category || "Other", veg: d.veg === "on", imageUrl: url } }); toast("Dish saved."); viewMenu(el); }); };
+  };
+  draw(r);
+}
+async function upload(file) {
+  if (!file || !file.size) return null;
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5242880) throw new Error("Photo must be JPEG, PNG or WebP under 5 MB.");
+  const u = await api("/dishes/upload-url", { method: "POST", body: { type: file.type } }), local = u.uploadUrl.charAt(0) === "/";
+  const r = await fetch(u.uploadUrl, { method: "PUT", headers: local ? { Authorization: "Bearer " + SK.token(), "Content-Type": file.type } : { "Content-Type": file.type }, body: file });
+  if (!r.ok) throw new Error("Photo upload failed."); return u.imageUrl;
+}
+window.toggleDish = (id, v) => act(async () => { await api("/dishes/" + id, { method: "PUT", body: { available: v } }); viewMenu($("view")); });
+window.delDish = (id) => { if (confirm("Delete this dish?")) act(async () => { await api("/dishes/" + id, { method: "DELETE" }); viewMenu($("view")); }); };
+window.editDish = (id) => {
+  const x = window._dishes[id];
+  SK.modal(`<form id="ef"><div class="row sp"><h2>Edit dish</h2><button type="button" class="sm" onclick="SK.closeModal()">Close</button></div><div class="two"><div><label>Name</label><input name="name" required maxlength="80" value="${esc(x.name)}"></div><div><label>Price (₹)</label><input name="price" type="number" min="1" max="10000" step="0.01" required value="${esc(x.price)}"></div></div><label>Description</label><input name="description" maxlength="300" value="${esc(x.description)}"><div class="two"><div><label>Category</label><input name="category" maxlength="40" value="${esc(x.category)}"></div><div><label>Replace photo (optional)</label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div></div><label class="chk"><input type="checkbox" name="veg" ${x.veg ? "checked" : ""}> Vegetarian</label><label class="chk"><input type="checkbox" name="avail" ${x.available ? "checked" : ""}> Available to customers</label><div class="acts" style="justify-content:flex-end"><button type="button" onclick="SK.closeModal()">Cancel</button><button class="pri">Save changes</button></div></form>`);
+  $("ef").onsubmit = (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); act(async () => { const body = { name: d.name, price: Number(d.price), description: d.description || "", category: d.category || "Other", veg: d.veg === "on", available: d.avail === "on" }; const url = await upload(d.photo); if (url) body.imageUrl = url; await api("/dishes/" + id, { method: "PUT", body }); SK.closeModal(); toast("Dish updated."); viewMenu($("view")); }); };
+};
+
+async function viewProfile(el) {
+  await window._ready;
+  let r = null; try { r = (await api("/my/restaurant")).restaurant; } catch (e) { /* not created yet */ }
+  if (!r) { el.innerHTML = `<div class="card" style="max-width:520px"><h3>Set up your restaurant</h3><form id="cf"><label>Restaurant name</label><input name="name" required minlength="2"><label>Cuisine</label><input name="cuisine" required placeholder="e.g. South Indian, Biryani"><button class="pri" style="margin-top:14px">Create restaurant</button></form></div>`; $("cf").onsubmit = (e) => { e.preventDefault(); act(async () => { await api("/restaurants", { method: "POST", body: Object.fromEntries(new FormData(e.target)) }); viewProfile(el); }); }; return; }
+  el.innerHTML = `<div class="card"><div class="row sp"><div><h3>Restaurant status</h3><p class="hint">Closed restaurants are hidden from customers and cannot receive orders.</p></div><label class="sw"><input type="checkbox" id="open" ${r.isOpen ? "checked" : ""}><span></span></label></div></div>
+  <div class="card"><h3>Profile and pickup location</h3><form id="pf"><div class="two"><div><label>Name</label><input name="name" required value="${esc(r.name)}"></div><div><label>Cuisine</label><input name="cuisine" required value="${esc(r.cuisine)}"></div></div><label>Pickup address (shown to riders)</label><input name="address" value="${esc(r.address)}" placeholder="Shop no, street, area"><div class="two"><div><label>Phone</label><input name="phone" value="${esc(r.phone)}" placeholder="+91…"></div><div></div></div><div class="two"><div><label>Latitude</label><input name="lat" id="lat" value="${r.lat ?? ""}" placeholder="e.g. 11.9390"></div><div><label>Longitude</label><input name="lng" id="lng" value="${r.lng ?? ""}" placeholder="e.g. 79.4940"></div></div><div class="row" style="margin-top:10px"><button type="button" class="sm" id="geo">Use my current location</button><span class="hint">Used to find nearby riders. Without it, riders are chosen by idle time only.</span></div><button class="pri" style="margin-top:14px">Save profile</button></form></div>
+`;
+  $("open").onchange = (e) => act(async () => { await api("/my/restaurant", { method: "PUT", body: { isOpen: e.target.checked } }); toast(e.target.checked ? "Restaurant is open." : "Restaurant is closed."); });
+  $("geo").onclick = () => navigator.geolocation ? navigator.geolocation.getCurrentPosition((p) => { $("lat").value = p.coords.latitude.toFixed(6); $("lng").value = p.coords.longitude.toFixed(6); }, () => toast("Location permission denied.", 1)) : toast("Location not supported.", 1);
+  $("pf").onsubmit = (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); act(async () => { await api("/my/restaurant", { method: "PUT", body: { name: d.name, cuisine: d.cuisine, address: d.address, phone: d.phone, lat: d.lat === "" ? null : Number(d.lat), lng: d.lng === "" ? null : Number(d.lng) } }); toast("Profile saved."); }); };
+}
+
+async function viewEarnings(el, ctx) {
+  ctx.poll(async () => {
+    const r = await api("/finance/restaurant/earnings"), t = r.totals;
+    el.innerHTML = `<div class="stats"><div class="stat"><span>Gross sales</span><b>${rs(t.gross)}</b></div><div class="stat"><span>Platform commission & discounts</span><b>${rs(t.commission)}</b></div><div class="stat good"><span>Net earnings</span><b>${rs(t.net)}</b></div><div class="stat"><span>Waiting for payout</span><b>${rs(t.unsettled)}</b></div><div class="stat"><span>Paid out</span><b>${rs(t.paid)}</b></div></div>
+    <h2 style="margin-bottom:10px">Order earnings</h2>${r.orders.length ? `<div class="tw"><table><tr><th>Order</th><th>Date</th><th>Gross (food+packaging)</th><th>Commission</th><th>Net</th><th>Payout</th></tr>${r.orders.map((o) => `<tr><td>${esc(o.orderId)}</td><td>${when(o.at)}</td><td>${rs(o.gross)}</td><td>${rs(o.commission)}</td><td class="b">${rs(o.net)}</td><td>${badge(o.settlement === "UNSETTLED" ? "PENDING" : o.settlement, o.settlement.toLowerCase())}</td></tr>`).join("")}</table></div>` : '<div class="empty"><b>No earnings yet</b>Earnings appear after an order is delivered.</div>'}
+    <h2 style="margin:20px 0 10px">Settlement history</h2>${r.settlements.length ? `<div class="tw"><table><tr><th>Date</th><th>Amount</th><th>Status</th><th>Bank reference</th></tr>${r.settlements.map((s) => `<tr><td>${when(s.at)}</td><td>${rs(s.amount)}</td><td>${badge(s.status)}</td><td>${esc(s.reference || "—")}</td></tr>`).join("")}</table></div>` : '<p class="hint">No payouts yet.</p>'}`;
+  }, 10000);
+}
+async function viewAccount(el) { await SK.securityCard(el); }
+async function viewSupport(el) {
+  const list = async () => { const t = await api("/support"); $("tk").innerHTML = t.length ? `<div class="tw"><table><tr><th>#</th><th>Order</th><th>Issue</th><th>Status</th><th>Reply</th></tr>${t.map((x) => `<tr><td>${x.id}</td><td>${esc(x.orderId || "—")}</td><td class="wrap">${esc(x.category)}: ${esc(x.message)}</td><td>${badge(x.status)}</td><td class="wrap">${esc(x.reply || "—")}</td></tr>`).join("")}</table></div>` : '<p class="hint">No tickets yet.</p>'; };
+  el.innerHTML = `<div class="card" style="max-width:640px"><h3>Contact support</h3><form id="sf"><div class="two"><div><label>Category</label><select name="category"><option>Order problem</option><option>Payout question</option><option>Menu / listing</option><option>Other</option></select></div><div><label>Order ID (optional)</label><input name="orderId" placeholder="SK-XXXXXXXX"></div></div><label>Message</label><textarea name="message" required minlength="5" maxlength="500"></textarea><button class="pri" style="margin-top:12px">Send</button></form></div><h2 style="margin-bottom:10px">Your tickets</h2><div id="tk"></div>`;
+  $("sf").onsubmit = (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); if (!d.orderId) delete d.orderId; act(async () => { await api("/support", { method: "POST", body: d }); e.target.reset(); toast("Ticket sent."); list(); }); };
+  await list();
+}
+
+/* ===== Dashboard (read-only; never changes any order) ===== */
+const _S = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const RI = {
+  bars: _S('<path d="M5 20V11M12 20V4M19 20v-6"/>'),
+  list: _S('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'),
+  bolt: _S('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),
+  arrow: _S('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  dish: _S('<path d="M4 15h16a8 8 0 0 0-16 0zM3 19h18M12 7V5"/>'),
+  box: _S('<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>'),
+  cog: _S('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>')
+};
+const RB = {
+  bag: `<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#fbd0cc"/><path d="M18 24h20l2 16a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3z" fill="#d4141c"/><path d="M22 24v-3a6 6 0 0 1 12 0v3" fill="none" stroke="#d4141c" stroke-width="3"/></svg>`,
+  rupee: `<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#c9eedb"/><circle cx="28" cy="28" r="15" fill="#1b9a52"/><text x="28" y="34" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="800" fill="#fff">₹</text></svg>`,
+  clock: `<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#ffdca8"/><circle cx="28" cy="28" r="14" fill="none" stroke="#e0900b" stroke-width="4.5"/><path d="M28 20v9l6 4" fill="none" stroke="#e0900b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  star: `<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#d9d6f7"/><polygon points="28,13 32.6,23 43.5,24.3 35.5,31.8 37.6,42.5 28,37.2 18.4,42.5 20.5,31.8 12.5,24.3 23.4,23" fill="#4b3fd1"/></svg>`
+};
+const biryaniArt = `<svg class="art" viewBox="0 0 360 170" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><ellipse cx="200" cy="150" rx="150" ry="16" fill="rgba(0,0,0,.28)"/><path d="M60 88h280c0 42-50 64-140 64S60 130 60 88z" fill="#2a1713"/><path d="M60 88h280" stroke="#4a2a22" stroke-width="5"/><path d="M72 88C82 28 318 28 328 88z" fill="#f2c15b"/><g fill="#fbe6a8"><circle cx="110" cy="70" r="5"/><circle cx="150" cy="52" r="5"/><circle cx="210" cy="44" r="5"/><circle cx="262" cy="56" r="5"/><circle cx="290" cy="72" r="5"/><circle cx="180" cy="66" r="5"/></g><g fill="#a8501f"><circle cx="140" cy="62" r="17"/><circle cx="212" cy="54" r="19"/><circle cx="268" cy="68" r="15"/><circle cx="176" cy="78" r="13"/></g><g fill="#c9742f"><circle cx="136" cy="58" r="6"/><circle cx="208" cy="49" r="7"/><circle cx="264" cy="64" r="5"/></g><path d="M196 34c10-26 36-30 52-22-8 16-30 28-52 22z" fill="#2f9e4f"/></svg>`;
+const scooterArt = `<svg class="art" viewBox="0 0 300 140" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><g fill="#f7c4bf"><rect x="20" y="50" width="26" height="90"/><rect x="52" y="20" width="30" height="120"/><rect x="88" y="60" width="24" height="80"/><rect x="118" y="30" width="28" height="110"/><rect x="152" y="70" width="30" height="70"/></g><g transform="translate(150 28)"><circle cx="30" cy="80" r="17" fill="none" stroke="#c3281f" stroke-width="7"/><circle cx="106" cy="80" r="17" fill="none" stroke="#c3281f" stroke-width="7"/><path d="M30 80c4-22 20-30 40-30h22l14 30z" fill="#e8453c"/><rect x="38" y="58" width="34" height="14" rx="4" fill="#c3281f"/><circle cx="82" cy="14" r="11" fill="#ffb199"/><path d="M70 10a12 12 0 0 1 24 0z" fill="#f08a2c"/><path d="M68 28h28l8 22H72z" fill="#f08a2c"/><path d="M92 50l14-20 8 6-10 24z" fill="#f08a2c"/></g></svg>`;
+
+function salesChart(vals, labels) {
+  const W = 560, H = 250, L = 46, R = 18, T = 30, B = 30, n = vals.length;
+  const mx = Math.max(1, ...vals), step = Math.max(1000, Math.ceil(mx / 4 / 1000) * 1000), top = step * 4;
+  const x = (i) => L + (W - L - R) * (n < 2 ? 0.5 : i / (n - 1)), y = (v) => T + (H - T - B) * (1 - v / top);
+  let d = `M${x(0)},${y(vals[0])}`;
+  for (let i = 1; i < n; i++) { const m = (x(i - 1) + x(i)) / 2; d += ` C${m},${y(vals[i - 1])} ${m},${y(vals[i])} ${x(i)},${y(vals[i])}`; }
+  const area = `${d} L${x(n - 1)},${H - B} L${x(0)},${H - B}Z`;
+  let g = "";
+  for (let k = 0; k <= 4; k++) { const v = step * k, yy = y(v); g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#f0e4e2"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end" font-size="11" fill="#74605f">${v >= 1000 ? v / 1000 + "k" : v}</text>`; }
+  const xl = labels.map((t, i) => `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#74605f">${t}</text>`).join("");
+  const dots = vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#fff" stroke="#d4141c" stroke-width="2"/>`).join("");
+  const lx = x(n - 1), ly = y(vals[n - 1]), tip = rs(vals[n - 1]), tw = tip.length * 8 + 20;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales overview"><defs><linearGradient id="rsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4141c" stop-opacity=".28"/><stop offset="1" stop-color="#d4141c" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#rsg)"/><path d="${d}" fill="none" stroke="#d4141c" stroke-width="2.5" stroke-linecap="round"/>${dots}<g transform="translate(${Math.min(lx - tw / 2, W - tw - 4)} ${Math.max(2, ly - 34)})"><rect width="${tw}" height="24" rx="8" fill="#d4141c"/><text x="${tw / 2}" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${tip}</text></g>${xl}</svg>`;
+}
+
+async function loadDash() {
+  const out = { total: 0, earn: 0, pending: 0, rating: "—", vals: [0, 0, 0, 0, 0, 0, 0], labels: [], recent: [], fresh: 0 };
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (6 - i)); return d; });
+  out.labels = days.map((d) => d.toLocaleDateString("en-IN", { weekday: "short" }));
+  let list = [];
+  try { list = await api("/orders"); } catch (e) { /* keep empty */ }
+  try { const r = (await api("/my/restaurant")).restaurant; if (r && r.rating != null) out.rating = Number(r.rating).toFixed(1); } catch (e) { /* not created yet */ }
+  try {
+    const f = await api("/finance/restaurant/earnings");
+    out.earn = f.totals.net;
+    f.orders.forEach((o) => { const t = new Date(o.at), i = days.findIndex((d) => t >= d && t < new Date(d.getTime() + 864e5)); if (i >= 0) out.vals[i] += Number(o.net || 0); });
+  } catch (e) { /* keep zeros */ }
+  out.total = list.length;
+  out.fresh = list.filter((x) => x.status === "PLACED").length;
+  out.pending = list.filter((x) => ["PLACED", "ACCEPTED", "PREPARING"].includes(x.status)).length;
+  out.recent = [...list].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 4);
+  return out;
+}
+
+function drawDash(d) {
+  const items = (o) => o.items.map((i) => esc(i.name) + " × " + i.qty).join(", ");
+  return `<div class="rs-banner"><div class="tx"><h2>Delicious Food…<em>Happier Customers!</em></h2><p>Keep serving great food with South Kitch</p><button class="rs-btn" onclick="rsGo('Menu')">Manage Menu ${RI.arrow}</button></div>${biryaniArt}</div>
+  <div class="rs-stats">
+    <div class="rs-stat a">${RB.bag}<div><b>${d.total}</b><span>Total Orders</span></div></div>
+    <div class="rs-stat b">${RB.rupee}<div><b>${rs(d.earn)}</b><span>Net Earnings</span></div></div>
+    <div class="rs-stat c">${RB.clock}<div><b>${d.pending}</b><span>Pending Orders</span></div></div>
+    <div class="rs-stat d">${RB.star}<div><b>${d.rating}</b><span>Restaurant Rating</span></div></div>
+  </div>
+  <div class="rs-grid">
+    <div class="rs-card"><div class="hd"><h3>${RI.bars}Sales Overview</h3><span class="rs-pill">Last 7 Days</span></div><div class="rs-chart">${salesChart(d.vals, d.labels)}</div></div>
+    <div class="rs-card"><div class="hd"><h3>${RI.list}Recent Orders</h3><button class="rs-pill" onclick="rsGo('Orders')">View All</button></div>
+      ${d.recent.length ? `<div class="tw"><table><thead><tr><th>Order ID</th><th>Items</th><th>Amount</th><th>Status</th><th>Time</th></tr></thead><tbody>${d.recent.map((o) => `<tr><td>${esc(o.id)}</td><td class="wrap">${items(o)}</td><td><b>${rs(o.total)}</b></td><td>${badge(o.status)}</td><td>${when(o.createdAt)}</td></tr>`).join("")}</tbody></table></div>` : '<div class="empty" style="border:0;border-top:1px solid #f6eae8;border-radius:0"><b>No orders yet</b>New orders will show here.</div>'}</div>
+  </div>
+  <div class="rs-grid q" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)">
+    <div class="rs-card rs-quick"><div class="hd"><h3>${RI.bolt}Quick Actions</h3></div><div class="rs-qa"><button onclick="rsGo('Menu')">${RI.dish}Add Dish</button><button onclick="rsGo('Menu')">${RI.list}View Menu</button><button onclick="rsGo('Orders')">${RI.box}Manage Orders</button><button onclick="rsGo('Profile')">${RI.cog}Settings</button></div></div>
+    <div class="rs-card rs-promo"><div class="tx"><h3>Fast Delivery. <em>Happy Customers.</em></h3><p>Together we deliver better!</p><button class="rs-btn" onclick="rsGo('Earnings')">View Earnings ${RI.arrow}</button></div>${scooterArt}</div>
+  </div>`;
+}
+
+window.rsGo = (t) => { const b = [...document.querySelectorAll(".nv")].find((x) => x.textContent.trim().startsWith(t)); if (b) b.click(); };
+async function viewDashboard(el, ctx) {
+  await window._ready;
+  ctx.poll(async () => {
+    const d = await loadDash();
+    /* keep the new-order sound, toast and sidebar badge working while the Dashboard is open */
+    if (known !== null && d.fresh > known) { beep(); toast("New order received!"); }
+    known = d.fresh; ctx.badge("orders", d.fresh);
+    el.innerHTML = drawDash(d);
+  }, 3000);
+}
+
+const PW = { name: "password", label: "Password", type: "password", required: 1, auto: "new-password", hint: SK.PWHINT };
+SK.run({ role: "restaurant", title: "Restaurant Portal", brandSub: "RESTAURANT PARTNER", bell: true,
+  onStart: (ctx) => {
+    window._ready = ensureRestaurant();
+    const n = (ctx && ctx.me && ctx.me.name) || "Restaurant", top = document.querySelector(".topr"), vt = $("vt"), nav = document.querySelector(".side .snav");
+    if (top && !top.querySelector(".tp-user")) top.insertAdjacentHTML("beforeend", `<div class="tp-user"><span class="av">${SK.ini(n)}</span><b>${esc(n)}</b></div>`);
+    if (nav && !document.querySelector(".sb-promo")) nav.insertAdjacentHTML("afterend", `<div class="sb-promo">${biryaniArt}<b>Grow Your Business</b><span>Delicious food. More orders.</span><button class="rs-btn" onclick="rsGo('Menu')">Manage Menu ${RI.arrow}</button></div>`);
+    if (vt) {
+      const setWl = () => { if (vt.textContent.trim() === "Dashboard" && !vt.querySelector(".tp-wl")) vt.innerHTML = '<span class="tp-wl"><b>Welcome back, ' + esc(n) + '! 👋</b><span>Here is how your kitchen is doing today</span></span>'; };
+      new MutationObserver(setWl).observe(vt, { childList: true, characterData: true, subtree: true }); setWl();
+    }
+  },
+  login: { title: "Restaurant partner login", subtitle: "Manage your menu, orders and earnings.", idLabel: "Email or mobile number", register: true,
+    registerTitle: "Register your restaurant", registerSub: "Create your partner account. Next you will add your licence documents; an admin then reviews your application.",
+    registerFields: [{ name: "name", label: "Owner name", required: 1, max: 100, auto: "name" }, { name: "email", label: "Email", type: "email", required: 1, auto: "email" }, { name: "phone", label: "Mobile number", required: 1, pattern: "[0-9]{10}", inputmode: "numeric", max: 10, placeholder: "10-digit number" }, PW] },
+  views: [{ id: "dash", label: "Dashboard", icon: "home", render: viewDashboard }, { id: "orders", label: "Orders", icon: "clip", render: viewOrders }, { id: "menu", label: "Menu", icon: "utensils", render: viewMenu }, { id: "earnings", label: "Earnings", icon: "wallet", render: viewEarnings }, { id: "profile", label: "Profile", icon: "store", render: viewProfile }, { id: "account", label: "Account", icon: "shield", render: viewAccount }, { id: "support", label: "Support", icon: "help", render: viewSupport }] });
+</script></body></html>

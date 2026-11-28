@@ -1,0 +1,83 @@
+# Local development configuration is loaded from the ignored .env file.
+#
+# Architecture: 1 service = 1 database = 1 MySQL server (database per service).
+#   auth  -> auth-db  (auth_db)      menu -> menu-db (menu_db)      order -> order-db (order_db)
+# Each MySQL server sits on its OWN private network. Only its owning service can reach it,
+# so no other service (and not the gateway or frontend) can connect to a database that is not theirs.
+# The old single "mysql" container is kept under the "legacy" profile only to migrate existing data.
+x-jwt: &jwt { JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET in .env}" }
+x-mysql: &mysql-base
+  image: mysql:8.0
+  command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+  restart: unless-stopped
+services:
+  # ---------- one MySQL server per service ----------
+  auth-db:
+    <<: *mysql-base
+    environment: { MYSQL_ROOT_PASSWORD: "${AUTH_DB_ROOT_PASSWORD:?Set AUTH_DB_ROOT_PASSWORD in .env}", MYSQL_DATABASE: auth_db, MYSQL_USER: auth, MYSQL_PASSWORD: "${AUTH_DB_PASSWORD:?Set AUTH_DB_PASSWORD in .env}" }
+    volumes: ["auth_dbdata:/var/lib/mysql"]
+    networks: [auth_net]
+    healthcheck: { test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${AUTH_DB_ROOT_PASSWORD:?Set AUTH_DB_ROOT_PASSWORD in .env}"], interval: 5s, timeout: 3s, retries: 20 }
+  menu-db:
+    <<: *mysql-base
+    environment: { MYSQL_ROOT_PASSWORD: "${MENU_DB_ROOT_PASSWORD:?Set MENU_DB_ROOT_PASSWORD in .env}", MYSQL_DATABASE: menu_db, MYSQL_USER: menu, MYSQL_PASSWORD: "${MENU_DB_PASSWORD:?Set MENU_DB_PASSWORD in .env}" }
+    volumes: ["menu_dbdata:/var/lib/mysql"]
+    networks: [menu_net]
+    healthcheck: { test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MENU_DB_ROOT_PASSWORD:?Set MENU_DB_ROOT_PASSWORD in .env}"], interval: 5s, timeout: 3s, retries: 20 }
+  order-db:
+    <<: *mysql-base
+    environment: { MYSQL_ROOT_PASSWORD: "${ORDER_DB_ROOT_PASSWORD:?Set ORDER_DB_ROOT_PASSWORD in .env}", MYSQL_DATABASE: order_db, MYSQL_USER: order, MYSQL_PASSWORD: "${ORDER_DB_PASSWORD:?Set ORDER_DB_PASSWORD in .env}" }
+    volumes: ["order_dbdata:/var/lib/mysql"]
+    networks: [order_net]
+    healthcheck: { test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${ORDER_DB_ROOT_PASSWORD:?Set ORDER_DB_ROOT_PASSWORD in .env}"], interval: 5s, timeout: 3s, retries: 20 }
+
+  # ---------- application services ----------
+  auth:
+    build: ./services/auth
+    depends_on: { auth-db: { condition: service_healthy } }
+    networks: [backend, auth_net]
+    environment:
+      <<: *jwt
+      DB_HOST: auth-db
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID}"
+      DB_USER: auth
+      DB_PASSWORD: "${AUTH_DB_PASSWORD:?Set AUTH_DB_PASSWORD in .env}"
+      DB_NAME: auth_db
+      ADMIN_EMAIL: admin@southkitch.local
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}"
+      OTP_DEV_MODE: "true"
+      DATA_KEY: "${DATA_KEY:?Set DATA_KEY in .env}"
+      DOCS_DIR: /data/docs
+    volumes: ["docs:/data/docs"]
+  menu:
+    build: ./services/menu
+    depends_on: { menu-db: { condition: service_healthy } }
+    networks: [backend, menu_net]
+    environment: { DB_HOST: menu-db, DB_USER: menu, DB_PASSWORD: "${MENU_DB_PASSWORD:?Set MENU_DB_PASSWORD in .env}", DB_NAME: menu_db, SEED_DEMO: "false" }
+    volumes: ["uploads:/data/uploads"]
+  order:
+    build: ./services/order
+    depends_on: { order-db: { condition: service_healthy } }
+    networks: [backend, order_net]
+    environment: { DB_HOST: order-db, DB_USER: order, DB_PASSWORD: "${ORDER_DB_PASSWORD:?Set ORDER_DB_PASSWORD in .env}", DB_NAME: order_db, MENU_URL: "http://menu:3000", RZP_KEY_ID: "${RZP_KEY_ID}", RZP_KEY_SECRET: "${RZP_KEY_SECRET}" }
+  gateway:
+    build: ./services/gateway
+    networks: [backend]
+    environment: { <<: *jwt, AUTH_URL: "http://auth:3000", MENU_URL: "http://menu:3000", ORDER_URL: "http://order:3000" }
+    depends_on: [auth, menu, order]
+  frontend:
+    build: ./frontend
+    networks: [backend]
+    ports: ["8080:80"]
+    depends_on: [gateway]
+networks:
+  backend: {}
+  auth_net: { internal: true }
+  menu_net: { internal: true }
+  order_net: { internal: true }
+volumes:
+  auth_dbdata: {}
+  menu_dbdata: {}
+  order_dbdata: {}
+  uploads: {}
+  docs: {}

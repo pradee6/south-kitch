@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>South Kitch · Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/sk.css">
+<style>
+/* ===== Admin portal redesign (self-contained, scoped to the admin portal) ===== */
+[data-portal=admin]{--bg:#fbf7f6;--acc:#d4141c;--acc2:#a80f15;--accsoft:#fde8e6;--sh1:0 1px 2px rgba(60,20,20,.04),0 8px 24px rgba(160,30,30,.07);--sh2:0 16px 40px rgba(160,30,30,.14)}
+
+/* sidebar: red brand block like the mockup */
+[data-portal=admin] .shell{grid-template-columns:260px 1fr}
+[data-portal=admin] .side{padding:0 12px 14px;gap:6px;border-right:1px solid #f3e4e1}
+[data-portal=admin] .brand{flex-direction:column;align-items:center;text-align:center;gap:6px;margin:0 -12px 8px;padding:18px 12px 22px;background:linear-gradient(160deg,#f20d2b 0%,#c90019 100%);border-radius:0 0 26px 26px;color:#fff}
+[data-portal=admin] .brand svg{width:46px;height:46px;padding:0;background:transparent;box-shadow:none;color:#fff}
+[data-portal=admin] .brand b{color:#fff;font-size:22px;text-align:center}
+[data-portal=admin] .brand small{color:rgba(255,255,255,.92);font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;margin-top:3px;text-align:center}
+[data-portal=admin] .snav{gap:3px}
+[data-portal=admin] .nv{min-height:42px;padding:0 14px;font-size:14px;border-radius:12px;color:#3b2f2f}
+[data-portal=admin] .nv svg{width:20px;height:20px;color:var(--acc);opacity:1}
+[data-portal=admin] .nv:hover{background:#fff1ee;color:var(--acc)}
+[data-portal=admin] .nv.on{background:linear-gradient(135deg,#e32a2a,#b80f16);color:#fff;box-shadow:0 10px 22px rgba(212,20,28,.3)}
+[data-portal=admin] .nv.on svg{color:#fff}
+[data-portal=admin] .sfoot{background:#fff5f4;border:0;border-radius:16px;padding:10px 12px;margin-top:8px}
+[data-portal=admin] .sfoot .av{width:36px;height:36px;font-size:14px}
+
+/* top bar */
+[data-portal=admin] .top{padding:14px 32px;gap:16px;background:rgba(251,247,246,.9);border-bottom:0}
+[data-portal=admin] .top h1{font-size:22px;letter-spacing:-.03em;white-space:nowrap}
+[data-portal=admin] .view{padding:8px 32px 72px;max-width:1360px}
+.ad-search{position:relative;flex:1;max-width:460px;margin:0 auto 0 8px}
+.ad-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#4d3f3e;pointer-events:none}
+.ad-search input{height:42px;min-height:42px;border-radius:999px;border:0;background:#f3efef;padding-left:42px;font-size:14px}
+.ad-bell{position:relative;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:#fff;border:1px solid var(--line2);color:#4d3f3e;box-shadow:var(--sh1)}
+.ad-bell i{position:absolute;top:-4px;right:-4px;background:var(--acc);color:#fff;border:2px solid #fff;border-radius:999px;font:800 11px/16px var(--sans);min-width:20px;text-align:center;font-style:normal}
+.tp-user{display:flex;align-items:center;gap:10px;padding-left:14px;margin-left:4px;border-left:1px solid var(--line2)}
+.tp-user b{font:600 14px var(--sans)}
+@media(max-width:900px){.ad-search{display:none}}
+@media(max-width:640px){.tp-user b{display:none}}
+
+/* other admin pages: same soft look */
+[data-portal=admin] .stat{border:1px solid rgba(0,0,0,.04);box-shadow:none;padding:16px 18px}
+[data-portal=admin] .stat:after{display:none}
+[data-portal=admin] .stat:nth-child(4n+1){background:#fde8e6}
+[data-portal=admin] .stat:nth-child(4n+2){background:#e4f6ec}
+[data-portal=admin] .stat:nth-child(4n+3){background:#fff1dc}
+[data-portal=admin] .stat:nth-child(4n+4){background:#ecebfb}
+[data-portal=admin] .stat span{font-size:12.5px;font-weight:600;text-transform:none;letter-spacing:0}
+[data-portal=admin] .stat b{font-size:26px}
+[data-portal=admin] .card,[data-portal=admin] .box{border:1px solid #f3e4e1;border-radius:20px;padding:18px}
+[data-portal=admin] .tw{border:1px solid #f3e4e1;border-radius:20px}
+[data-portal=admin] th{background:#f6f4f5}
+[data-portal=admin] td,[data-portal=admin] th{padding:12px 16px}
+[data-portal=admin] .empty{border-radius:20px;background:#fffafa}
+[data-portal=admin] .pri{background:linear-gradient(135deg,#e32a2a,#b80f16);border-color:#b80f16;box-shadow:0 8px 18px rgba(212,20,28,.26)}
+[data-portal=admin] dialog{border-radius:26px}
+
+/* dashboard */
+.ad-banner{position:relative;overflow:hidden;border-radius:20px;min-height:112px;padding:20px 28px;display:flex;align-items:center;margin-bottom:16px;background:linear-gradient(100deg,#fff 0%,#fde8e6 55%,#f7b4ae 100%);border:1px solid #f3e4e1;box-shadow:var(--sh1)}
+.ad-banner .tx{position:relative;z-index:2;max-width:55%}
+.ad-banner h2{font:800 clamp(22px,2.4vw,30px)/1.15 var(--sans);letter-spacing:-.035em;margin:0 0 4px}
+.ad-banner p{margin:0;color:#4d3f3e;font-size:14.5px}
+.ad-banner .art{position:absolute;right:0;bottom:-6px;height:118%;width:44%;z-index:1}
+.ad-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.ad-stat{display:flex;align-items:center;gap:12px;border-radius:16px;padding:14px 16px;border:1px solid rgba(0,0,0,.04)}
+.ad-stat svg.ic{width:44px;height:44px;flex:none}
+.ad-stat b{display:block;font:800 24px/1.1 var(--sans);letter-spacing:-.03em}
+.ad-stat span{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.ad-stat.a{background:#fde8e6}.ad-stat.b{background:#fff1dc}.ad-stat.c{background:#e4f6ec}.ad-stat.d{background:#ecebfb}
+.ad-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
+.ad-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ad-card{background:#fff;border:1px solid #f3e4e1;border-radius:20px;box-shadow:var(--sh1);overflow:hidden}
+.ad-card .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px}
+.ad-card .hd h3{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;margin:0}
+.ad-card .hd h3 svg{width:22px;height:22px;color:var(--acc)}
+.ad-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #efdfdc;border-radius:999px;min-height:34px;padding:0 14px;font-size:13px;font-weight:600;background:#fff;color:var(--ink)}
+.ad-link{background:transparent;border:0;min-height:34px;padding:0;color:var(--acc);font-weight:700;font-size:13.5px}
+.ad-link:hover{background:transparent;color:var(--acc2)}
+.ad-chart{padding:0 10px 12px}.ad-chart svg{display:block;width:100%;height:auto}
+.ad-legend{display:flex;gap:16px;justify-content:center;padding:0 18px 4px;font-size:12.5px;color:var(--mut)}
+.ad-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.ad-card .tw{border:0;border-radius:0;box-shadow:none;margin:0;border-top:1px solid #f6eae8}
+.ad-card th{background:#f4f4f6;font-size:11.5px}
+.ad-card td,.ad-card th{padding:10px 14px;font-size:13px}
+.ad-pie{display:flex;align-items:center;gap:16px;padding:0 18px 18px}
+.ad-pie svg{width:150px;height:150px;flex:none}
+.ad-pie ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+.ad-pie li{display:flex;gap:8px;align-items:flex-start;font-size:13px}
+.ad-pie li i{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none}
+.ad-pie li span{display:block;min-width:0}.ad-pie li b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ad-pie li small{color:var(--mut);font-size:12px}
+.ad-top{list-style:none;margin:0;padding:0 18px 12px}
+.ad-top li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #f6eae8}
+.ad-top .lg{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.ad-top b{display:block;font-size:14px}.ad-top small{color:var(--mut);font-size:12.5px}
+.ad-act{list-style:none;margin:0;padding:0 18px 14px 24px;position:relative}
+.ad-act:before{content:"";position:absolute;left:23px;top:8px;bottom:18px;width:2px;background:#f1d9d5}
+.ad-act li{position:relative;padding:8px 0 8px 14px;font-size:13px}
+.ad-act li:before{content:"";position:absolute;left:-6px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.ad-act li small{display:block;color:var(--mut);font-size:12px}
+.ad-ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.ad-chip{background:#fff;border:1px solid #f3e4e1;border-radius:16px;padding:12px 14px;box-shadow:var(--sh1)}
+.ad-chip b{display:block;font:800 20px var(--sans);letter-spacing:-.02em}.ad-chip span{color:var(--mut);font-size:12.5px;font-weight:600}
+.ad-chip.warn b{color:var(--red)}.ad-chip.good b{color:var(--mint)}
+@media(max-width:1100px){.ad-grid{grid-template-columns:1fr}.ad-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ad-banner .tx{max-width:100%}.ad-banner .art{opacity:.25}}
+@media(max-width:560px){.ad-stats{grid-template-columns:1fr}.ad-pie{flex-direction:column;align-items:flex-start}}
+@media(max-width:900px){
+  [data-portal=admin] .shell{grid-template-columns:1fr}
+  [data-portal=admin] .side{padding:12px 16px}
+  [data-portal=admin] .brand{flex-direction:row;margin:0;padding:8px 14px;border-radius:16px}
+  [data-portal=admin] .top,[data-portal=admin] .view{padding-left:16px;padding-right:16px}
+}
+</style></head>
+<body><div id="root"></div>
+<script src="/sk.js"></script>
+<script>
+if (!window.SK) {
+  var m = location.protocol === "file:" ? "This page was opened as a file. Open it through the app instead: <b>http://localhost:8080/PORTAL</b>" : "The script <b>/sk.js</b> did not load. Rebuild the frontend so nginx has the new files: <b>docker compose up --build -d frontend</b>, then hard-refresh (Ctrl+Shift+R).";
+  document.getElementById("root").innerHTML = '<div style="font:16px/1.6 system-ui;color:#eee;background:#0a1310;min-height:100vh;padding:40px"><h2>South Kitch portal could not start</h2><p>' + m.replace("PORTAL", "admin") + "</p></div>";
+  throw new Error("sk.js missing");
+}
+const { $, esc, rs, api, act, toast, badge, when } = SK;
+const tbl = (head, rows, empty) => rows.length ? `<div class="tw"><table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.join("")}</table></div>` : `<div class="empty"><b>${empty || "Nothing here yet"}</b></div>`;
+const ask = (title, label, cb, opts = {}) => { SK.modal(`<form id="af"><h2>${esc(title)}</h2>${opts.html || ""}<label>${esc(label)}</label><textarea name="reason" required minlength="3" maxlength="200"></textarea><div class="acts" style="justify-content:flex-end"><button type="button" onclick="SK.closeModal()">Cancel</button><button class="${opts.danger ? "dng" : "pri"}">${esc(opts.btn || "Confirm")}</button></div></form>`); $("af").onsubmit = (e) => { e.preventDefault(); act(async () => { await cb(Object.fromEntries(new FormData(e.target))); SK.closeModal(); }); }; };
+const show = (id) => (window.location.hash = id);
+
+/* ===== Dashboard (read-only) ===== */
+const _A = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const AI = {
+  bars: _A('<path d="M5 20V11M12 20V4M19 20v-6"/>'),
+  pie: _A('<path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'),
+  bag: _A('<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),
+  trophy: _A('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M8 20h8"/>'),
+  bolt: _A('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),
+  arrow: _A('<path d="M5 12h14M13 6l6 6-6 6"/>')
+};
+const AB = {
+  bag: `<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#fbd0cc"/><path d="M18 24h20l2 16a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3z" fill="#d4141c"/><path d="M22 24v-3a6 6 0 0 1 12 0v3" fill="none" stroke="#d4141c" stroke-width="3"/></svg>`,
+  rupee: `<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#ffdca8"/><text x="28" y="37" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="26" font-weight="800" fill="#e0900b">₹</text></svg>`,
+  check: `<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#c9eedb"/><circle cx="28" cy="28" r="14" fill="#1b9a52"/><path d="M21 28.5l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  ban: `<svg class="ic" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#e3dcfa"/><circle cx="28" cy="28" r="13" fill="none" stroke="#7c4dff" stroke-width="4.5"/><path d="M19 37l18-18" stroke="#7c4dff" stroke-width="4.5" stroke-linecap="round"/></svg>`
+};
+const adBowl = `<svg class="art" viewBox="0 0 360 170" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><ellipse cx="200" cy="150" rx="150" ry="16" fill="rgba(0,0,0,.18)"/><path d="M60 88h280c0 42-50 64-140 64S60 130 60 88z" fill="#2a1713"/><path d="M60 88h280" stroke="#4a2a22" stroke-width="5"/><path d="M72 88C82 28 318 28 328 88z" fill="#f2c15b"/><g fill="#fbe6a8"><circle cx="110" cy="70" r="5"/><circle cx="150" cy="52" r="5"/><circle cx="210" cy="44" r="5"/><circle cx="262" cy="56" r="5"/><circle cx="290" cy="72" r="5"/><circle cx="180" cy="66" r="5"/></g><g fill="#a8501f"><circle cx="140" cy="62" r="17"/><circle cx="212" cy="54" r="19"/><circle cx="268" cy="68" r="15"/><circle cx="176" cy="78" r="13"/></g><g fill="#c9742f"><circle cx="136" cy="58" r="6"/><circle cx="208" cy="49" r="7"/><circle cx="264" cy="64" r="5"/></g><path d="M196 34c10-26 36-30 52-22-8 16-30 28-52 22z" fill="#2f9e4f"/></svg>`;
+
+function adChart(labels, s1, s2) {
+  const W = 560, H = 240, L = 40, R = 18, T = 20, B = 30, n = labels.length;
+  const mx = Math.max(1, ...s1, ...s2), raw = mx / 4, pw = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = ([1, 2, 3, 5, 10].map((k) => k * pw).find((v) => v >= raw)) || raw, top = step * 4;
+  const x = (i) => L + (W - L - R) * (n < 2 ? 0.5 : i / (n - 1)), y = (v) => T + (H - T - B) * (1 - v / top);
+  const line = (s) => { let d = `M${x(0)},${y(s[0])}`; for (let i = 1; i < n; i++) { const m = (x(i - 1) + x(i)) / 2; d += ` C${m},${y(s[i - 1])} ${m},${y(s[i])} ${x(i)},${y(s[i])}`; } return d; };
+  let g = "";
+  for (let k = 0; k <= 4; k++) { const v = step * k, yy = y(v); g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#f0e4e2"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end" font-size="11" fill="#74605f">${Math.round(v * 10) / 10}</text>`; }
+  const xl = labels.map((t, i) => `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#74605f">${t}</text>`).join("");
+  const dots = (s, c) => s.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="#fff" stroke="${c}" stroke-width="2"/>`).join("");
+  const d1 = line(s1), area = `${d1} L${x(n - 1)},${H - B} L${x(0)},${H - B}Z`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales overview"><defs><linearGradient id="adg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4141c" stop-opacity=".25"/><stop offset="1" stop-color="#d4141c" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#adg)"/><path d="${line(s2)}" fill="none" stroke="#f59a95" stroke-width="2.2" stroke-linecap="round"/>${dots(s2, "#f59a95")}<path d="${d1}" fill="none" stroke="#d4141c" stroke-width="2.6" stroke-linecap="round"/>${dots(s1, "#d4141c")}${xl}</svg>`;
+}
+function adPie(segs) {
+  const tot = segs.reduce((s, x) => s + x.v, 0);
+  if (!tot) return '<p class="hint" style="padding:0 18px 18px">No orders yet.</p>';
+  const C = ["#e8141c", "#ff8a00", "#1fa24a", "#8a4fff", "#b9b0ae"], cx = 100, cy = 100, r = 92;
+  let a = 0, paths = "", labs = "", leg = "";
+  segs.forEach((s, i) => {
+    const f = s.v / tot, a1 = a + f * 2 * Math.PI, col = C[i % C.length];
+    if (f >= 0.9999) paths += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}"/>`;
+    else { const x0 = cx + r * Math.sin(a), y0 = cy - r * Math.cos(a), x1 = cx + r * Math.sin(a1), y1 = cy - r * Math.cos(a1); paths += `<path d="M${cx},${cy} L${x0},${y0} A${r},${r} 0 ${f > 0.5 ? 1 : 0} 1 ${x1},${y1}Z" fill="${col}" stroke="#fff" stroke-width="2"/>`; }
+    if (f >= 0.08) { const m = (a + a1) / 2; labs += `<text x="${cx + r * 0.62 * Math.sin(m)}" y="${cy - r * 0.62 * Math.cos(m) + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${Math.round(f * 100)}%</text>`; }
+    leg += `<li><i style="background:${col}"></i><span><b>${esc(s.name)}</b><small>${Math.round(f * 100)}% · ${s.v} orders</small></span></li>`;
+    a = a1;
+  });
+  return `<div class="ad-pie"><svg viewBox="0 0 200 200" role="img" aria-label="Order distribution">${paths}${labs}</svg><ul>${leg}</ul></div>`;
+}
+
+/* extra data is refreshed every 20 s so the 4 s overview poll stays light */
+const AD = { at: 0, data: null };
+async function adExtra() {
+  if (AD.data && Date.now() - AD.at < 20000) return AD.data;
+  const [orders, rests, audit] = await Promise.all([api("/orders").catch(() => []), api("/menu-admin/restaurants").catch(() => []), api("/admin/audit").catch(() => [])]);
+  AD.data = { orders: Array.isArray(orders) ? orders : [], rests: Array.isArray(rests) ? rests : [], audit: Array.isArray(audit) ? audit : [] };
+  AD.at = Date.now();
+  return AD.data;
+}
+const AVC = ["#d4141c", "#e0900b", "#1b9a52", "#4b3fd1", "#0e6a9a", "#a3205e"];
+function drawAdmin(o, x) {
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (6 - i)); return d; });
+  const labels = days.map((d) => d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }));
+  const all = days.map(() => 0), dlv = days.map(() => 0);
+  x.orders.forEach((r) => { const t = new Date(r.createdAt), i = days.findIndex((d) => t >= d && t < new Date(d.getTime() + 864e5)); if (i >= 0) { all[i]++; if (r.status === "DELIVERED") dlv[i]++; } });
+  const cuisineOf = Object.fromEntries(x.rests.map((r) => [r.name, r.cuisine || "Other"]));
+  const byC = {}; x.orders.forEach((r) => { const c = cuisineOf[r.restaurantName] || "Other"; byC[c] = (byC[c] || 0) + 1; });
+  let segs = Object.entries(byC).map(([name, v]) => ({ name, v })).sort((a, b) => b.v - a.v);
+  if (segs.length > 4) segs = segs.slice(0, 4).concat({ name: "Others", v: segs.slice(4).reduce((s, y) => s + y.v, 0) });
+  const byR = {}; x.orders.forEach((r) => { const k = r.restaurantName || "—"; (byR[k] = byR[k] || { n: 0, rev: 0 }).n++; if (r.status === "DELIVERED") byR[k].rev += Number(r.total || 0); });
+  const top = Object.entries(byR).sort((a, b) => b[1].n - a[1].n).slice(0, 3);
+  const acts = x.orders.slice(0, 8).map((r) => ({ t: r.createdAt, m: "New order " + esc(r.id) + " · " + esc(r.restaurantName) })).concat(x.audit.slice(0, 8).map((a) => ({ t: a.at, m: esc(a.action) + (a.entity ? " · " + esc(a.entity) : "") }))).sort((a, b) => new Date(b.t) - new Date(a.t)).slice(0, 6);
+  const chip = (l, v, c) => `<div class="ad-chip ${c || ""}"><b>${v}</b><span>${l}</span></div>`;
+  return `<div class="ad-banner"><div class="tx"><h2>Welcome back, Admin!</h2><p>Here is your restaurant and order overview.</p></div>${adBowl}</div>
+  <div class="ad-stats">
+    <div class="ad-stat a">${AB.bag}<div><b>${o.today.orders}</b><span>Orders Today</span></div></div>
+    <div class="ad-stat b">${AB.rupee}<div><b>${rs(o.today.gmv)}</b><span>GMV Today</span></div></div>
+    <div class="ad-stat c">${AB.check}<div><b>${o.today.delivered}</b><span>Delivered Today</span></div></div>
+    <div class="ad-stat d">${AB.ban}<div><b>${o.today.cancelled}</b><span>Cancelled Today</span></div></div>
+  </div>
+  <div class="ad-ops">
+    ${chip("Riders online", o.riders.online)}${chip("Riders busy", o.riders.busy)}${chip("Active deliveries", o.deliveries.active)}${chip("Searching for rider", o.deliveries.waiting)}${chip("Need manual assignment", o.deliveries.needsManual, o.deliveries.needsManual ? "warn" : "")}${chip("Platform revenue (all time)", rs(o.platformRevenue), "good")}${chip("Open support tickets", o.openTickets, o.openTickets ? "warn" : "")}
+  </div>
+  <div class="ad-grid">
+    <div class="ad-col">
+      <div class="ad-card"><div class="hd"><h3>${AI.bars}Sales Overview</h3><span class="ad-pill">Last 7 Days</span></div><div class="ad-legend"><span><i style="background:#d4141c"></i>Orders</span><span><i style="background:#f59a95"></i>Delivered</span></div><div class="ad-chart">${adChart(labels, all, dlv)}</div></div>
+      <div class="ad-card"><div class="hd"><h3>${AI.bag}Recent Orders</h3><button class="ad-link" onclick="location.hash='orders'">View All</button></div>
+        ${x.orders.length ? `<div class="tw"><table><thead><tr><th>Order ID</th><th>Restaurant</th><th>Amount</th><th>Status</th><th>Time</th></tr></thead><tbody>${x.orders.slice(0, 5).map((r) => `<tr><td class="b">${esc(r.id)}</td><td>${esc(r.restaurantName)}</td><td><b>${rs(r.total)}</b></td><td>${badge(r.status)}</td><td>${when(r.createdAt)}</td></tr>`).join("")}</tbody></table></div>` : '<div class="empty" style="border:0;border-top:1px solid #f6eae8;border-radius:0"><b>No orders yet</b></div>'}</div>
+    </div>
+    <div class="ad-col">
+      <div class="ad-card"><div class="hd"><h3>${AI.pie}Order Distribution</h3></div>${adPie(segs)}</div>
+      <div class="ad-card"><div class="hd"><h3>${AI.trophy}Top Restaurants</h3><button class="ad-link" onclick="location.hash='restaurants'">View All</button></div>
+        ${top.length ? `<ul class="ad-top">${top.map((t, i) => `<li><span class="lg" style="background:${AVC[i % AVC.length]}">${SK.ini(t[0])}</span><div><b>${esc(t[0])}</b><small>${t[1].n} orders · ${rs(t[1].rev)} delivered</small></div></li>`).join("")}</ul>` : '<p class="hint" style="padding:0 18px 18px">No restaurant activity yet.</p>'}</div>
+      <div class="ad-card"><div class="hd"><h3>${AI.bolt}Recent Activities</h3></div>
+        ${acts.length ? `<ul class="ad-act">${acts.map((a) => `<li>${a.m}<small>${when(a.t)}</small></li>`).join("")}</ul>` : '<p class="hint" style="padding:0 18px 18px">No activity yet.</p>'}</div>
+    </div>
+  </div>`;
+}
+
+async function vOverview(el, ctx) {
+  ctx.poll(async () => {
+    const o = await api("/admin/overview");
+    ctx.badge("dispatch", o.deliveries.needsManual); ctx.badge("support", o.openTickets);
+    const bn = document.getElementById("adBellN"); if (bn) { bn.hidden = !o.openTickets; bn.textContent = o.openTickets; }
+    if (window._me2fa === undefined) window._me2fa = (await api("/auth/me")).totpEnabled;
+    const x = await adExtra();
+    el.innerHTML = (window._me2fa ? "" : '<div class="card" style="border-color:var(--gold)"><b>Turn on two-factor sign-in.</b> It is strongly recommended for admin accounts. <a href="#security" style="color:var(--acc)">Set it up</a></div>')
+      + (o.deliveries.needsManual ? `<div class="card" style="border-color:var(--red)"><b>${o.deliveries.needsManual} order(s) have no rider.</b> Open <a href="#dispatch" style="color:var(--acc)">Dispatch</a> to assign one manually.</div>` : "")
+      + drawAdmin(o, x);
+  }, 4000);
+}
+
+const DL = { ID_PROOF: "ID proof", DRIVING_LICENCE: "Driving licence", VEHICLE_RC: "Vehicle RC", PHOTO: "Photo", BUSINESS_LICENCE: "FSSAI licence", OWNER_ID: "Owner ID", GST_CERTIFICATE: "GST certificate" };
+const kv = (o) => Object.entries(o || {}).map(([k, v]) => `<tr><td class="mut">${esc(k.replace(/([A-Z])/g, " $1").toLowerCase())}</td><td class="b">${esc(v || "—")}</td></tr>`).join("");
+async function vApprovals(el, ctx) {
+  ctx.poll(async () => {
+    const p = await api("/auth/admin/applications"); ctx.badge("approvals", p.length);
+    el.innerHTML = `<p class="hint" style="margin-bottom:12px">Review details and documents, then approve or reject. Riders and restaurants cannot work until approved.</p>` + (p.length ? p.map((x) => {
+      const have = Object.fromEntries(x.documents.map((d) => [d.type, d])), miss = x.requiredDocs.filter((t) => !have[t]);
+      return `<div class="card"><div class="row sp"><div><h3>${esc(x.name)} ${badge("PENDING", x.role)}</h3><p class="hint">${esc(x.email || "—")} ${x.emailVerified ? badge("ACTIVE", "email verified") : badge("FAILED", "email not verified")} · ${esc(x.phone || "—")} ${x.phoneVerified ? badge("ACTIVE", "phone verified") : badge("FAILED", "phone not verified")}</p></div><span class="hint">Submitted ${when(x.submittedAt)}</span></div>
+      ${x.legacy ? '<p class="hint" style="margin-top:8px">Older account created before applications existed. No documents on file.</p>' : `<div class="two" style="margin-top:12px"><div><h3 style="font-size:15px;margin-bottom:6px">Details</h3><div class="tw"><table>${kv(x.profile)}<tr><td class="mut">payout</td><td class="b">${x.payout ? esc(x.payout.label) + " ····" + esc(x.payout.last4) : "—"}</td></tr></table></div></div>
+      <div><h3 style="font-size:15px;margin-bottom:6px">Documents</h3>${x.documents.length ? x.documents.map((d) => `<div class="row sp" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(DL[d.type] || d.type)}</b> ${badge(d.status === "APPROVED" ? "ACTIVE" : d.status === "REJECTED" ? "FAILED" : "PENDING", d.status.toLowerCase())}</span><span><button class="sm" onclick="SK.openDoc('${d.id}')">View</button> <button class="sm dng" onclick="rejectDoc('${d.id}')">Reject</button></span></div>`).join("") : '<p class="hint">No documents uploaded.</p>'}${miss.length ? `<p class="hint" style="color:var(--red);margin-top:6px">Missing: ${miss.map((t) => esc(DL[t] || t)).join(", ")}</p>` : ""}</div></div>`}
+      <div class="acts"><button class="pri" onclick="approve('${x.id}')">Approve</button><button class="dng" onclick="rejectUser('${x.id}','${esc(x.name)}')">Reject application</button></div></div>`; }).join("") : '<div class="empty"><b>No applications waiting</b></div>');
+  }, 6000);
+}
+window.rejectDoc = (id) => ask("Reject document", "What is wrong with it? (the applicant sees this)", async (d) => { await api("/auth/admin/documents/" + id, { method: "PATCH", body: { status: "REJECTED", note: d.reason } }); toast("Document rejected. Reject the application too if they must re-submit."); window.dispatchEvent(new HashChangeEvent("hashchange")); }, { danger: 1, btn: "Reject document" });
+window.approve = (id) => act(async () => { await api("/auth/admin/users/" + id + "/approve", { method: "PATCH" }); toast("Approved. The applicant can now log in to their dashboard."); window.dispatchEvent(new HashChangeEvent("hashchange")); });
+window.rejectUser = (id, n) => ask("Reject " + n, "Reason (the applicant sees this and can fix and re-submit)", async (d) => { await api("/auth/admin/users/" + id + "/status", { method: "PATCH", body: { status: "rejected", reason: d.reason } }); toast("Application rejected."); window.dispatchEvent(new HashChangeEvent("hashchange")); }, { danger: 1, btn: "Reject" });
+
+async function vUsers(el) {
+  const f = { role: "", status: "", q: "" };
+  el.innerHTML = `<div class="row" style="margin-bottom:14px"><select id="fr" style="width:auto"><option value="">All roles</option><option>customer</option><option>restaurant</option><option>rider</option><option>admin</option></select><select id="fs" style="width:auto"><option value="">Any status</option><option>active</option><option>pending</option><option>blocked</option><option>rejected</option></select><input id="fq" placeholder="Search name, email, phone" style="max-width:260px"></div><div id="ul"></div>`;
+  if (window._adQ) { f.q = window._adQ; $("fq").value = f.q; window._adQ = ""; }   /* search typed in the top bar */
+  const load = async () => {
+    const u = await api("/auth/admin/users?" + new URLSearchParams(f));
+    $("ul").innerHTML = tbl(["Name", "Role", "Contact", "Verified", "2FA", "Status", "Joined", ""], u.map((x) => `<tr><td>${esc(x.name || "—")}</td><td>${esc(x.role)}</td><td>${esc(x.email || "")} ${esc(x.phone || "")}</td><td>${x.email_verified || x.phone_verified ? badge("ACTIVE", "yes") : badge("FAILED", "no")}</td><td>${x.totp_enabled ? badge("ACTIVE", "on") : "—"}</td><td>${badge(x.status)} ${x.locked ? badge("FAILED", "locked") : ""}</td><td>${when(x.created_at)}</td><td class="right">${x.role === "admin" ? "" : x.status === "blocked" ? `<button class="sm" onclick="setUser('${x.id}','active','${esc(x.name)}')">Reactivate</button>` : `<button class="dng sm" onclick="setUser('${x.id}','blocked','${esc(x.name)}')">Suspend</button>`}</td></tr>`), "No users match");
+  };
+  $("fr").onchange = (e) => { f.role = e.target.value; load(); }; $("fs").onchange = (e) => { f.status = e.target.value; load(); };
+  let t; $("fq").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { f.q = e.target.value; load(); }, 300); };
+  window._reloadUsers = load; await load();
+}
+window.setUser = (id, st, n) => ask((st === "blocked" ? "Suspend " : "Reactivate ") + n, "Reason (recorded in the audit log)", async (d) => { await api("/auth/admin/users/" + id + "/status", { method: "PATCH", body: { status: st, reason: d.reason } }); toast("Updated."); window._reloadUsers(); }, { danger: st === "blocked", btn: st === "blocked" ? "Suspend" : "Reactivate" });
+
+async function vRestaurants(el) {
+  const [r, c] = await Promise.all([api("/menu-admin/restaurants"), api("/admin/commissions")]);
+  const S = await api("/admin/settings");
+  const rate = (id) => { const x = c.find((y) => y.restaurantId === id); return x ? x.rate + "% (custom)" : S.commission_pct + "% (default)"; };
+  el.innerHTML = tbl(["Restaurant", "Cuisine", "Address", "Status", "Location", "Dishes", "Commission", ""], r.map((x) => `<tr><td class="b">${esc(x.name)}</td><td>${esc(x.cuisine)}</td><td class="wrap">${esc(x.address || "—")}</td><td>${badge(x.isOpen ? "ACTIVE" : "CANCELLED", x.isOpen ? "open" : "closed")}</td><td>${x.hasLocation ? "✓" : "—"}</td><td>${x.dishes}</td><td>${rate(x.id)}</td><td class="right"><button class="sm" onclick="setRate('${x.id}','${esc(x.name)}')">Set commission</button></td></tr>`), "No restaurants yet");
+}
+window.setRate = (id, n) => ask("Commission for " + n, "Reason", async (d) => { await api("/admin/commissions", { method: "POST", body: { restaurantId: id, rate: Number(d.rate), reason: d.reason } }); toast("Commission saved. Applies to new orders."); show("restaurants"); window.dispatchEvent(new HashChangeEvent("hashchange")); }, { html: '<p class="hint">Applies to new orders only. Existing orders keep the rate they were placed with.</p><label>Commission rate (%)</label><input name="rate" type="number" min="0" max="50" step="0.5" required>' });
+
+async function vOrders(el, ctx) {
+  let st = "";
+  el.innerHTML = `<div class="row" style="margin-bottom:14px"><select id="os" style="width:auto"><option value="">All statuses</option>${["PLACED", "ACCEPTED", "PREPARING", "READY", "PICKED_UP", "DELIVERED", "CANCELLED", "REJECTED"].map((s) => `<option>${s}</option>`).join("")}</select></div><div id="ol"></div>`;
+  $("os").onchange = (e) => { st = e.target.value; load(); };
+  const load = async () => { const o = await api("/orders" + (st ? "?status=" + st : "")); $("ol").innerHTML = tbl(["Order", "Restaurant", "Items", "Total", "Payment", "Status", "Placed", ""], o.map((x) => `<tr><td class="b">${esc(x.id)}</td><td>${esc(x.restaurantName)}</td><td class="wrap">${x.items.map((i) => esc(i.name) + "×" + i.qty).join(", ")}</td><td>${rs(x.total)}</td><td>${esc(x.paymentMethod)} ${badge(x.paymentStatus)}</td><td>${badge(x.status)}</td><td>${when(x.createdAt)}</td><td class="right"><button class="sm" onclick="openOrder('${x.id}')">View</button></td></tr>`), "No orders"); };
+  ctx.poll(load, 5000);
+}
+window.openOrder = (id) => act(async () => {
+  const o = await api("/orders/" + id), b = o.bill;
+  const cancel = ["PLACED", "ACCEPTED", "PREPARING", "READY"].includes(o.status), refund = o.status === "DELIVERED" && o.paymentStatus !== "PENDING" && o.refunded < o.total;
+  SK.modal(`<div class="dbody"><div class="row sp"><h2>${esc(o.id)}</h2><button class="sm" onclick="SK.closeModal()">Close</button></div><p class="hint">${esc(o.restaurantName)} · ${when(o.createdAt)}</p><p style="margin:8px 0">${badge(o.status)} ${badge(o.paymentStatus)} ${o.delivery ? badge(o.delivery.status) : ""} ${o.delivery && o.delivery.riderName ? "🛵 " + esc(o.delivery.riderName) : ""}</p><p class="hint">Deliver to: ${esc(o.address)}</p>
+  <div class="tw" style="margin-top:12px"><table>${o.items.map((i) => `<tr><td>${esc(i.name)} × ${i.qty}</td><td class="right">${rs(i.price * i.qty)}</td></tr>`).join("")}<tr><td>Food subtotal</td><td class="right">${rs(b.food)}</td></tr><tr><td>Delivery</td><td class="right">${rs(b.deliveryFee)}</td></tr><tr><td>Packaging</td><td class="right">${rs(b.packaging)}</td></tr>${b.tax ? `<tr><td>Tax</td><td class="right">${rs(b.tax)}</td></tr>` : ""}${b.discount ? `<tr><td>Discount ${esc(b.couponCode || "")}</td><td class="right">−${rs(b.discount)}</td></tr>` : ""}<tr><td class="b">Total</td><td class="right b">${rs(b.total)}</td></tr><tr><td class="mut">Commission (${o.commission ? o.commission.rate : 0}%)</td><td class="right mut">${rs(o.commission ? o.commission.amount : 0)}</td></tr>${o.refunded ? `<tr><td class="mut">Refunded</td><td class="right mut">${rs(o.refunded)}</td></tr>` : ""}</table></div>
+  <h3 style="margin:14px 0 8px">Timeline</h3><ul class="tl">${o.timeline.map((t) => `<li><b>${esc(t.to)}</b> <span class="hint">by ${esc(t.by)} · ${when(t.at)}${t.reason ? " · " + esc(t.reason) : ""}</span></li>`).join("")}</ul>
+  <div class="acts">${cancel ? `<button class="dng" onclick="cancelOrder('${o.id}')">Cancel order</button>` : ""}${refund ? `<button onclick="refundOrder('${o.id}',${o.total - o.refunded})">Refund…</button>` : ""}</div></div>`);
+});
+window.cancelOrder = (id) => ask("Cancel order " + id, "Reason (shown to the customer)", async (d) => { await api("/orders/" + id + "/status", { method: "PATCH", body: { status: "CANCELLED", reason: d.reason } }); toast("Order cancelled. Prepaid amounts are refunded automatically."); }, { danger: 1, btn: "Cancel order" });
+window.refundOrder = (id, max) => ask("Refund order " + id, "Reason", async (d) => { await api("/admin/refunds", { method: "POST", body: { orderId: id, amount: Number(d.amount), reason: d.reason } }); toast("Refund recorded."); }, { html: `<label>Amount (₹, up to ${max})</label><input name="amount" type="number" step="0.01" min="1" max="${max}" required>`, btn: "Issue refund", danger: 1 });
+
+async function vDispatch(el, ctx) {
+  el.innerHTML = '<h2 style="margin-bottom:10px">Delivery queue</h2><div id="dq"></div><h2 style="margin:20px 0 10px">Riders</h2><div id="rl"></div>';
+  ctx.poll(async () => {
+    const [d, r] = await Promise.all([api("/admin/deliveries"), api("/admin/riders")]);
+    ctx.badge("dispatch", d.filter((x) => x.status === "NEEDS_MANUAL_ASSIGNMENT").length);
+    $("dq").innerHTML = tbl(["Order", "Restaurant", "Delivery status", "Order status", "Rider", "Riders tried", "Waiting", ""], d.map((x) => `<tr><td class="b">${esc(x.orderId)}</td><td>${esc(x.restaurantName)}</td><td>${badge(x.status)}</td><td>${badge(x.orderStatus)}</td><td>${esc(x.riderName || "—")}</td><td>${x.ridersTried}</td><td>${x.waitingMin} min</td><td class="right"><button class="${x.status === "NEEDS_MANUAL_ASSIGNMENT" ? "pri" : ""} sm" onclick="inspect('${x.id}')">${["PICKED_UP"].includes(x.status) ? "View" : "Inspect / assign"}</button></td></tr>`), "No active deliveries");
+    $("rl").innerHTML = tbl(["Rider", "Vehicle", "Status", "Last location", "Delivered", "Offers", "Accepted"], r.map((x) => `<tr><td class="b">${esc(x.name || x.riderId.slice(0, 8))}</td><td>${esc(x.vehicle)}</td><td>${badge(x.status)}</td><td>${x.locationAgeSec == null ? "—" : x.locationAgeSec + "s ago"}</td><td>${x.delivered}</td><td>${x.offers}</td><td>${x.accepted}</td></tr>`), "No riders have signed in yet");
+  }, 4000);
+}
+window.inspect = (id) => act(async () => {
+  const d = await api("/admin/deliveries/" + id + "/dispatch"), can = !["PICKED_UP", "DELIVERED", "CANCELLED"].includes(d.delivery.status);
+  SK.modal(`<div class="dbody"><div class="row sp"><h2>Dispatch · ${esc(d.delivery.orderId)}</h2><button class="sm" onclick="SK.closeModal()">Close</button></div><p class="hint">${esc(d.delivery.restaurantName)} · ${badge(d.delivery.status)}</p>
+  <h3 style="margin:14px 0 8px">Online riders</h3>${tbl(["Rider", "Status", "Distance", "Location"], d.riders.map((r) => `<tr><td>${esc(r.name)}</td><td>${badge(r.status)}</td><td>${r.km == null ? "—" : r.km + " km"}</td><td>${r.fresh ? badge("ACTIVE", "fresh") : badge("FAILED", "stale")}</td></tr>`), "No riders online")}
+  ${can ? `<form id="mf"><h3 style="margin-bottom:6px">Assign manually</h3><label>Rider</label><select name="riderId" required>${d.riders.filter((r) => r.status !== "ON_DELIVERY").map((r) => `<option value="${r.riderId}">${esc(r.name)} (${r.status.toLowerCase().replace("_", " ")}${r.km != null ? ", " + r.km + " km" : ""})</option>`).join("")}</select><label>Reason (required, audited)</label><input name="reason" required minlength="3" maxlength="200" placeholder="e.g. No rider accepted after 3 attempts"><button class="pri" style="margin-top:12px">Assign rider</button></form>` : ""}
+  <h3 style="margin:14px 0 8px">Dispatch log</h3>${d.events.length ? `<ul class="tl">${d.events.map((e) => `<li><b>${esc(e.type)}</b> ${e.rider ? "· " + esc(e.rider) : ""} <span class="hint">${when(e.at)} ${esc(e.details || "")}</span></li>`).join("")}</ul>` : '<p class="hint">No events yet.</p>'}</div>`);
+  const f = $("mf"); if (f) f.onsubmit = (e) => { e.preventDefault(); const b = Object.fromEntries(new FormData(e.target)); act(async () => { await api("/admin/deliveries/" + id + "/assign", { method: "POST", body: b }); SK.closeModal(); toast("Rider assigned."); }); };
+});
+
+async function vFinance(el, ctx) {
+  const S = await api("/admin/settings"), fld = (k, l, step) => `<div><label>${l}</label><input name="${k}" type="number" step="${step || 1}" value="${esc(S[k])}" required></div>`;
+  el.innerHTML = `<div id="fs"></div>
+  <div class="card"><h3>Pricing and dispatch rules</h3><p class="hint">Changes apply to new orders only. Every order stores the values used at checkout.</p><form id="sf"><div class="three">${fld("commission_pct", "Default commission (%)", 0.5)}${fld("delivery_fee", "Customer delivery fee (₹)")}${fld("rider_pay", "Rider pay per delivery (₹)")}${fld("packaging_fee", "Packaging fee (₹)")}${fld("tax_pct", "Tax on food (%)", 0.5)}${fld("offer_seconds", "Rider offer time (s)")}${fld("radius_km", "Search radius (km)", 0.5)}${fld("location_fresh_sec", "Location freshness (s)")}</div><button class="pri" style="margin-top:14px">Save rules</button></form></div>
+  <h2 style="margin:20px 0 10px">Earnings waiting for payout</h2><div id="un"></div><h2 style="margin:20px 0 10px">Settlements</h2><div id="st"></div>
+  <h2 style="margin:20px 0 10px">Ledger accounts</h2><div id="ac"></div><h2 style="margin:20px 0 10px">Recent ledger entries</h2><div id="lg"></div><h2 style="margin:20px 0 10px">Refunds</h2><div id="rf"></div>`;
+  $("sf").onsubmit = (e) => { e.preventDefault(); act(async () => { await api("/admin/settings", { method: "PUT", body: Object.fromEntries(new FormData(e.target)) }); toast("Rules saved."); }); };
+  const load = async () => {
+    const [f, u, s, r] = await Promise.all([api("/admin/finance"), api("/admin/earnings/unsettled"), api("/admin/settlements"), api("/admin/refunds")]);
+    $("fs").innerHTML = `<div class="stats"><div class="stat"><span>GMV (delivered)</span><b>${rs(f.gmv)}</b></div><div class="stat good"><span>Platform revenue</span><b>${rs(f.platformRevenue)}</b></div><div class="stat"><span>Restaurants payable</span><b>${rs(f.restaurantPayable)}</b></div><div class="stat"><span>Riders payable</span><b>${rs(f.riderPayable)}</b></div><div class="stat"><span>Cash held by riders</span><b>${rs(f.cashWithRiders)}</b></div><div class="stat"><span>Tax payable</span><b>${rs(f.taxPayable)}</b></div><div class="stat"><span>Refunded</span><b>${rs(f.refunds)}</b></div><div class="stat ${f.reconciled ? "good" : "warn"}"><span>Ledger check</span><b>${f.reconciled ? "Balanced" : "MISMATCH"}</b></div></div>`;
+    $("un").innerHTML = tbl(["Beneficiary", "Type", "Orders", "Amount", ""], u.map((x) => `<tr><td class="b">${esc(x.name)}</td><td>${esc(x.type)}</td><td>${x.orders}</td><td>${rs(x.amount)}</td><td class="right"><button class="pri sm" onclick="paySettle('${x.type}','${x.id}',${x.amount})">Create payout</button></td></tr>`), "Nothing waiting for payout");
+    $("st").innerHTML = tbl(["Date", "Type", "Amount", "Status", "Reference", ""], s.map((x) => `<tr><td>${when(x.at)}</td><td>${esc(x.type)}</td><td>${rs(x.amount)}</td><td>${badge(x.status)}</td><td>${esc(x.reference || "—")}</td><td class="right">${x.status === "PENDING" ? `<button class="pri sm" onclick="markPaid('${x.id}',${x.amount})">Mark paid</button> <button class="dng sm" onclick="markFailed('${x.id}')">Failed</button>` : ""}</td></tr>`), "No settlements yet");
+    $("ac").innerHTML = tbl(["Account", "Debits", "Credits"], f.accounts.map((a) => `<tr><td>${esc(a.account)}</td><td>${rs(a.debit)}</td><td>${rs(a.credit)}</td></tr>`).concat(`<tr><td class="b">Total</td><td class="b">${rs(f.totalDebit)}</td><td class="b">${rs(f.totalCredit)}</td></tr>`), "No ledger entries yet");
+    $("lg").innerHTML = tbl(["#", "Type", "Order", "Account", "Debit", "Credit", "Time"], f.recent.map((l) => `<tr><td>${l.id}</td><td>${esc(l.type)}</td><td>${esc(l.orderId || "—")}</td><td>${esc(l.account)}</td><td>${l.debit ? rs(l.debit) : ""}</td><td>${l.credit ? rs(l.credit) : ""}</td><td>${when(l.at)}</td></tr>`), "No entries yet");
+    $("rf").innerHTML = tbl(["Date", "Order", "Amount", "Reason"], r.map((x) => `<tr><td>${when(x.at)}</td><td>${esc(x.orderId)}</td><td>${rs(x.amount)}</td><td class="wrap">${esc(x.reason)}</td></tr>`), "No refunds");
+  };
+  window._reloadFin = load; ctx.poll(load, 8000);
+}
+window.paySettle = (type, id, amt) => { if (confirm("Create a payout of " + rs(amt) + "? Earnings will be locked until you mark it paid or failed.")) act(async () => { await api("/admin/settlements", { method: "POST", body: { beneficiaryType: type, beneficiaryId: id } }); toast("Payout created. Pay via your bank, then record the reference."); window._reloadFin(); }); };
+window.markPaid = (id, amt) => {
+  SK.modal(`<form id="pf"><h2>Mark payout paid</h2><p class="hint">Only confirm after the bank/provider has actually sent ${rs(amt)}.</p><label>Bank / provider reference (unique)</label><input name="ref" required minlength="4" maxlength="80"><div class="acts" style="justify-content:flex-end"><button type="button" onclick="SK.closeModal()">Cancel</button><button class="pri">Confirm paid</button></div></form>`);
+  $("pf").onsubmit = (e) => { e.preventDefault(); act(async () => { await api("/admin/settlements/" + id, { method: "PATCH", body: { status: "PAID", providerReference: new FormData(e.target).get("ref") } }); SK.closeModal(); toast("Marked paid."); window._reloadFin(); }); };
+};
+window.markFailed = (id) => ask("Payout failed", "Reason", async (d) => { await api("/admin/settlements/" + id, { method: "PATCH", body: { status: "FAILED", reason: d.reason } }); toast("Marked failed. Earnings released; create a new payout to retry."); window._reloadFin(); }, { danger: 1, btn: "Mark failed" });
+
+async function vPromos(el) {
+  const draw = async () => {
+    const c = await api("/admin/coupons");
+    el.innerHTML = `<div class="card"><h3>Create coupon</h3><form id="cf"><div class="three"><div><label>Code</label><input name="code" required pattern="[A-Za-z0-9]{3,30}" placeholder="WELCOME50"></div><div><label>Type</label><select name="type"><option value="PCT">Percent off</option><option value="FLAT">Flat ₹ off</option></select></div><div><label>Value</label><input name="value" type="number" min="1" required></div><div><label>Minimum order (₹)</label><input name="minOrder" type="number" min="0" value="0"></div><div><label>Max uses (blank = unlimited)</label><input name="maxUses" type="number" min="1"></div><div><label>Expires on</label><input name="expires" type="date"></div></div><label>Who funds the discount?</label><select name="funding" style="max-width:300px"><option value="platform">Platform (reduces platform revenue)</option><option value="restaurant">Restaurant (reduces restaurant payout)</option></select><br><button class="pri" style="margin-top:14px">Create coupon</button></form></div>` + tbl(["Code", "Offer", "Min order", "Used", "Expires", "Funded by", "Status", ""], c.map((x) => `<tr><td class="b">${esc(x.code)}</td><td>${x.type === "PCT" ? x.value + "%" : rs(x.value)}</td><td>${rs(x.minOrder)}</td><td>${x.used}${x.maxUses ? " / " + x.maxUses : ""}</td><td>${x.expires ? esc(String(x.expires).slice(0, 10)) : "—"}</td><td>${esc(x.funding)}</td><td>${badge(x.active ? "ACTIVE" : "CANCELLED", x.active ? "active" : "off")}</td><td class="right"><button class="sm" onclick="toggleCoupon('${esc(x.code)}',${!x.active})">${x.active ? "Disable" : "Enable"}</button></td></tr>`), "No coupons yet");
+    $("cf").onsubmit = (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); d.value = Number(d.value); act(async () => { await api("/admin/coupons", { method: "POST", body: d }); toast("Coupon created."); draw(); }); };
+  };
+  window._reloadPromos = draw; await draw();
+}
+window.toggleCoupon = (c, a) => act(async () => { await api("/admin/coupons/" + c, { method: "PATCH", body: { active: a } }); window._reloadPromos(); });
+
+async function vSupport(el, ctx) {
+  ctx.poll(async () => {
+    const t = await api("/admin/support"); ctx.badge("support", t.filter((x) => x.status === "OPEN").length);
+    el.innerHTML = tbl(["#", "From", "Order", "Issue", "Status", "Reply", ""], t.map((x) => `<tr><td>${x.id}</td><td>${esc(x.role)}</td><td>${esc(x.orderId || "—")}</td><td class="wrap"><b>${esc(x.category)}</b><br>${esc(x.message)}<br><span class="hint">${when(x.at)}</span></td><td>${badge(x.status)}</td><td class="wrap">${esc(x.reply || "—")}</td><td class="right">${x.status === "OPEN" ? `<button class="pri sm" onclick="replyTicket(${x.id})">Reply</button>` : ""}</td></tr>`), "No support tickets");
+  }, 6000);
+}
+window.replyTicket = (id) => ask("Reply to ticket #" + id, "Your reply", async (d) => { await api("/admin/support/" + id, { method: "PATCH", body: { reply: d.reason } }); toast("Reply sent."); }, { btn: "Send reply" });
+
+async function vSecurity(el) { await SK.securityCard(el); window._me2fa = undefined; }
+async function vAudit(el, ctx) {
+  ctx.poll(async () => { const a = await api("/admin/audit"); el.innerHTML = tbl(["Time", "Admin", "Action", "Entity", "Reason", "Before → After"], a.map((x) => `<tr><td>${when(x.at)}</td><td>${esc(String(x.actor).slice(0, 8))}</td><td class="b">${esc(x.action)}</td><td>${esc(x.entity)}</td><td class="wrap">${esc(x.reason || "—")}</td><td class="wrap hint">${esc(x.before || "")} → ${esc(x.after || "")}</td></tr>`), "No admin actions logged yet"); }, 10000);
+}
+
+SK.run({ role: "admin", title: "Admin", brandSub: "Food Delivery",
+  onStart: (ctx) => {
+    const n = (ctx && ctx.me && ctx.me.name) || "Admin", top = document.querySelector(".top"), tr = document.querySelector(".topr");
+    if (!top || !tr || top.querySelector(".ad-search")) return;
+    tr.insertAdjacentHTML("beforebegin", `<div class="ad-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="adQ" placeholder="Search users by name, email or phone…" aria-label="Search users"></div>`);
+    tr.insertAdjacentHTML("afterbegin", `<button class="ad-bell" id="adBell" aria-label="Open support tickets">${SK.ic("bell", 20)}<i id="adBellN" hidden></i></button>`);
+    tr.insertAdjacentHTML("beforeend", `<div class="tp-user"><span class="av">${SK.ini(n)}</span><b>${esc(n)}</b></div>`);
+    $("adBell").onclick = () => { location.hash = "support"; };
+    $("adQ").onkeydown = (e) => { if (e.key !== "Enter") return; window._adQ = e.target.value.trim(); if (location.hash === "#users") window.dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = "users"; };
+  },
+  login: { title: "Admin sign in", subtitle: "Restricted to platform operations staff.", idLabel: "Admin email", register: false },
+  views: [{ id: "overview", label: "Dashboard", icon: "home", render: vOverview }, { id: "approvals", label: "Approvals", icon: "shield", render: vApprovals }, { id: "orders", label: "Orders", icon: "clip", render: vOrders }, { id: "dispatch", label: "Dispatch", icon: "bike", render: vDispatch }, { id: "restaurants", label: "Restaurants", icon: "store", render: vRestaurants }, { id: "users", label: "Users", icon: "users", render: vUsers }, { id: "finance", label: "Finance", icon: "wallet", render: vFinance }, { id: "promos", label: "Promotions", icon: "tag", render: vPromos }, { id: "support", label: "Support", icon: "help", render: vSupport }, { id: "audit", label: "Audit log", icon: "log", render: vAudit }, { id: "security", label: "Security", icon: "cog", render: vSecurity }] });
+</script></body></html>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 700" role="img" aria-labelledby="title desc">
+<title id="title">South Kitchen restaurant illustration</title><desc id="desc">A friendly professional chef presenting a freshly prepared dish in a warm modern kitchen, drawn in premium vector style.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#FFF8F3"/><stop offset="1" stop-color="#F9DDD1"/></linearGradient>
+ <linearGradient id="apron" x2="0" y2="1"><stop stop-color="#E8493D"/><stop offset="1" stop-color="#B92320"/></linearGradient>
+ <filter id="ds" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#8B342B" flood-opacity=".16"/></filter>
+</defs>
+<rect width="900" height="700" rx="34" fill="url(#bg)"/>
+<circle cx="700" cy="145" r="180" fill="#F7C9B7" opacity=".58"/>
+<path d="M0 540Q180 485 360 540T900 520V700H0Z" fill="#F4C9BA" opacity=".42"/>
+<!-- kitchen tile and shelf -->
+<g opacity=".55" stroke="#E9BFB1" stroke-width="3"><path d="M0 120H900M0 210H900M0 300H900M150 0V300M300 0V300M450 0V300M600 0V300M750 0V300"/></g>
+<g filter="url(#ds)">
+ <rect x="70" y="105" width="255" height="300" rx="22" fill="#fff" stroke="#EBC8BC" stroke-width="3"/>
+ <rect x="92" y="130" width="211" height="16" rx="8" fill="#F8E8E1"/>
+ <rect x="95" y="178" width="205" height="9" rx="4" fill="#EBD7D0"/>
+ <rect x="95" y="205" width="205" height="9" rx="4" fill="#EBD7D0"/>
+ <rect x="95" y="232" width="205" height="9" rx="4" fill="#EBD7D0"/>
+ <rect x="95" y="282" width="205" height="92" rx="14" fill="#FFF2EC"/>
+ <path d="M126 342q22-48 47-7t43-7 48 14" fill="none" stroke="#D9342B" stroke-width="7" stroke-linecap="round"/>
+</g>
+<!-- chef body -->
+<g filter="url(#ds)">
+ <path d="M360 630Q365 485 405 425Q450 390 510 425Q560 485 565 630Z" fill="url(#apron)"/>
+ <path d="M405 430Q435 455 458 455Q490 455 512 430L535 630H385Z" fill="#FFFDFB"/>
+ <path d="M430 438L455 478 480 438" fill="none" stroke="#D9342B" stroke-width="5"/>
+ <!-- neck -->
+ <rect x="432" y="350" width="55" height="75" rx="22" fill="#C98260"/>
+ <!-- head -->
+ <ellipse cx="460" cy="295" rx="92" ry="105" fill="#D99672"/>
+ <path d="M372 285Q365 198 450 184Q530 175 550 265Q512 230 482 230Q433 260 372 245Z" fill="#3B2927"/>
+ <path d="M382 228Q365 185 414 167Q448 120 489 164Q546 158 550 211Q577 237 548 265Q525 226 498 220Q451 245 382 228Z" fill="#fff" stroke="#E9DAD5" stroke-width="4"/>
+ <path d="M407 288q18-13 35 0M479 288q18-13 35 0" fill="none" stroke="#50332D" stroke-width="6" stroke-linecap="round"/>
+ <path d="M438 330q23 22 47 0" fill="none" stroke="#8E443B" stroke-width="6" stroke-linecap="round"/>
+ <circle cx="393" cy="316" r="10" fill="#EFA58A" opacity=".65"/><circle cx="526" cy="316" r="10" fill="#EFA58A" opacity=".65"/>
+ <!-- arms -->
+ <path d="M390 465Q330 480 315 535Q305 566 340 575Q370 581 393 530L430 492Z" fill="#D99672"/>
+ <path d="M520 465Q580 470 600 520Q615 555 584 570Q555 580 535 535L490 493Z" fill="#D99672"/>
+</g>
+<!-- plate -->
+<g filter="url(#ds)" transform="translate(462 530)">
+ <ellipse rx="154" ry="48" fill="#E8B8A8" opacity=".55"/>
+ <ellipse rx="145" ry="43" fill="#fff" stroke="#E8D7D1" stroke-width="5"/>
+ <ellipse rx="112" ry="30" fill="#F7E8D9"/>
+ <path d="M-65 0Q-45-40 0-26Q43-45 69-2Q38 35-5 23Q-42 36-65 0Z" fill="#C95B32"/>
+ <circle cx="-32" cy="-4" r="12" fill="#F5B84E"/><circle cx="23" cy="-11" r="13" fill="#5B9B52"/><circle cx="48" cy="7" r="9" fill="#D9342B"/>
+ <path d="M-5-25q-18-22-5-30M18-23q18-23 8-34" stroke="#4C8B48" stroke-width="6" fill="none" stroke-linecap="round"/>
+</g>
+<!-- floating food/order badge -->
+<g filter="url(#ds)" transform="translate(660 420)">
+ <rect width="170" height="105" rx="18" fill="#fff"/>
+ <circle cx="38" cy="37" r="22" fill="#FCE7E0"/>
+ <path d="M26 38h24M38 26v24" stroke="#D9342B" stroke-width="4" stroke-linecap="round"/>
+ <text x="70" y="34" font-family="Arial,sans-serif" font-size="12" fill="#876E69">NEW ORDER</text>
+ <text x="70" y="59" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#241A19">#SK2048</text>
+ <rect x="20" y="78" width="130" height="7" rx="3" fill="#F5D9D2"/>
+</g>
+<g transform="translate(760 160)"><circle r="38" fill="#fff" opacity=".9"/><path d="M-15 2l10 10 22-26" fill="none" stroke="#D9342B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

@@ -1,0 +1,9 @@
+CREATE DATABASE IF NOT EXISTS auth_db  CHARACTER SET utf8mb4;
+CREATE DATABASE IF NOT EXISTS menu_db  CHARACTER SET utf8mb4;
+CREATE DATABASE IF NOT EXISTS order_db CHARACTER SET utf8mb4;
+CREATE USER IF NOT EXISTS 'auth'@'%'  IDENTIFIED BY 'authpass';
+CREATE USER IF NOT EXISTS 'menu'@'%'  IDENTIFIED BY 'menupass';
+CREATE USER IF NOT EXISTS 'order'@'%' IDENTIFIED BY 'orderpass';
+GRANT ALL ON auth_db.*  TO 'auth'@'%';
+GRANT ALL ON menu_db.*  TO 'menu'@'%';
+GRANT ALL ON order_db.* TO 'order'@'%';
