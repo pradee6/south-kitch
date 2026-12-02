@@ -1,0 +1,29 @@
+# Copy this file to terraform.tfvars and replace all <REPLACE_THIS> values.
+aws_region   = "ap-south-1"
+aws_profile  = "south-kitch"
+project_name = "South-Kitch"
+environment  = "staging"
+
+# Confirm these Availability Zones are available in ap-south-1 for your account.
+availability_zones = ["ap-south-1a", "ap-south-1b"]
+
+vpc_cidr             = "10.20.0.0/16"
+public_subnet_cidrs  = ["10.20.1.0/24", "10.20.2.0/24"]
+private_subnet_cidrs = ["10.20.11.0/24", "10.20.12.0/24"]
+
+# NAT Gateway has ongoing hourly and data processing charges.
+enable_nat_gateway = true
+single_nat_gateway = true
+
+node_instance_types = ["t3.medium"]
+desired_size = 2
+min_size     = 2
+max_size     = 3
+
+# Select an RDS class after reviewing regional availability and cost.
+rds_instance_class = "db.t3.small"
+rds_multi_az       = false
+rds_master_password = "<REPLACE_WITH_A_STRONG_UNIQUE_DATABASE_PASSWORD>"
+
+# Optional. Leave empty if you do not want email alarm subscriptions.
+alarm_email = ""

@@ -1,0 +1,9 @@
+output "vpc_id" { value = module.networking.vpc_id }
+output "public_subnet_ids" { value = module.networking.public_subnet_ids }
+output "private_subnet_ids" { value = module.networking.private_subnet_ids }
+output "ecr_repository_urls" { value = module.ecr.repository_urls }
+output "eks_cluster_name" { value = module.eks.cluster_name }
+output "eks_cluster_endpoint" { value = module.eks.cluster_endpoint }
+output "rds_endpoint" { value = module.rds.database_endpoint }
+output "rds_port" { value = module.rds.database_port }
+output "application_log_group" { value = module.monitoring.application_log_group_name }
