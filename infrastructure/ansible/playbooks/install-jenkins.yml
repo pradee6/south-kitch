@@ -1,0 +1,7 @@
+--- # Marks the beginning of the YAML document
+
+- name: Install and configure Jenkins  # Describes the overall play
+  hosts: jenkins  # Specifies the target server group from inventory
+  become: true  # Executes tasks with administrator privileges
+  roles:  # Specifies which Ansible roles to execute
+    - jenkins  # Calls the Jenkins role from the roles directory

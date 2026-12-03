@@ -1,0 +1,36 @@
+--- # Marks the beginning of the YAML document
+
+- name: Install Java 21  # Describes the task shown in Ansible output
+  become: true  # Runs this task with administrator privileges
+  ansible.builtin.dnf:   # Uses the DNF package manager in Amazon Linux 2023
+    name: java-21-amazon-corretto-headless  # Java 21 package to install
+    state: present  # Ensures Java is installed; skips installation if already present
+
+- name: Add Jenkins LTS repository  # Describes the task in Ansible output
+  become: true  # Runs this task with administrator privileges
+  ansible.builtin.get_url:  # Downloads a file from a URL to the server
+    url: https://pkg.jenkins.io/rpm-stable/jenkins.repo  # Official Jenkins stable repository configuration
+    dest: /etc/yum.repos.d/jenkins.repo  # Saves the repository file in the Linux package-manager configuration directory
+    owner: root  # Makes root the owner of the downloaded file
+    group: root  # Makes root the group owner of the file
+    mode: '0644'  # Gives root read/write permission and other users read permission
+
+- name: Import Jenkins repository signing key  # Describes the task in Ansible output
+  become: true  # Runs this task with administrator privileges
+  ansible.builtin.rpm_key:  # Uses Ansible's RPM signing-key management module
+    state: present  # Ensures the signing key is imported
+    key: https://pkg.jenkins.io/rpm-stable/jenkins.io-2026.key  # Official Jenkins LTS signing key
+
+- name: Install Jenkins LTS  # Describes the task in Ansible output
+  become: true  # Runs the installation with administrator privileges
+  ansible.builtin.dnf:  # Uses Amazon Linux 2023's DNF package manager
+    name: jenkins  # Specifies the Jenkins software package
+    state: present  # Ensures Jenkins is installed
+    update_cache: true  # Refreshes package repository information before installation
+
+- name: Start and enable Jenkins service  # Describes the task in Ansible output
+  become: true  # Runs this task with administrator privileges
+  ansible.builtin.systemd_service:  # Manages Linux services using systemd
+    name: jenkins  # Identifies the Jenkins service
+    state: started  # Starts Jenkins immediately if it is not running
+    enabled: true  # Automatically starts Jenkins when the server reboots

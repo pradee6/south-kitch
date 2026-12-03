@@ -1,0 +1,7 @@
+--- # Marks the beginning of the YAML document
+
+- name: Restart Jenkins  # Describes the handler
+  become: true  # Runs with administrator privileges
+  ansible.builtin.systemd_service:  # Manages Linux systemd services
+    name: jenkins  # Identifies the Jenkins service
+    state: restarted  # Restarts Jenkins when this handler is triggered
