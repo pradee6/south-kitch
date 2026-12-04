@@ -81,4 +81,4 @@ volumes:
   order_dbdata: {}
   uploads: {}
   docs: {}
-   GITLEAKS_TEST_TOKEN:ghp_7Kp9xQ2mN8vR4tY6aB3cD5eF1gH0jL2wX8zA
+  
