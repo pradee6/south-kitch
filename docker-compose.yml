@@ -81,7 +81,5 @@ volumes:
   order_dbdata: {}
   uploads: {}
   docs: {}
-  test
-
-  ghp_9vK2mR7xT4pL8nQ3wY6aB1cD5eF0gH2jZ8sX
+  
   
