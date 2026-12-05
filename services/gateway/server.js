@@ -1,5 +1,6 @@
 const express = require("express"), jwt = require("jsonwebtoken"), rateLimit = require("express-rate-limit");
 const { createProxyMiddleware } = require("http-proxy-middleware");
+const { findRule, isRoleAllowed, isAccountAllowed } = require("./access");
 
 const { JWT_SECRET, AUTH_URL, MENU_URL, ORDER_URL } = process.env;
 if (!JWT_SECRET) throw new Error("JWT_SECRET is required");
@@ -90,7 +91,7 @@ async function sessionOf(sid) {
 app.use(async (req, res, next) => {
   try {
     for (const h of ["x-user-id", "x-user-role", "x-user-name", "x-session-id", "x-user-verified", "x-user-status"]) delete req.headers[h]; // never trust client-sent identity headers
-    const rule = RULES.find((r) => r[0] === req.method && r[1].test(req.path));
+    const rule = findRule(RULES, req.method, req.path);
     if (!rule) return res.status(404).json({ error: "not found" });
     if (rule[2]) {
       let p;
@@ -99,8 +100,8 @@ app.use(async (req, res, next) => {
       if (!p.sid) return res.status(401).json({ error: "Please log in again." });
       const s = await sessionOf(p.sid);
       if (!s.ok) return res.status(401).json({ error: "Your session has ended. Please log in again." });
-      if (!rule[2].includes(s.role)) return res.status(403).json({ error: "You are not allowed to do this." });
-      if (s.status !== "active" && !rule[3]) return res.status(403).json({ error: "Your account is not approved yet.", code: "NOT_APPROVED" });
+      if (!isRoleAllowed(rule, s.role)) return res.status(403).json({ error: "You are not allowed to do this." });
+      if (!isAccountAllowed(rule, s.status)) return res.status(403).json({ error: "Your account is not approved yet.", code: "NOT_APPROVED" });
       if (/\/auth\/logout$/.test(req.path)) cache.delete(p.sid);
       req.headers["x-user-id"] = s.id; req.headers["x-user-role"] = s.role; req.headers["x-user-name"] = encodeURIComponent(s.name || "");
       req.headers["x-session-id"] = p.sid; req.headers["x-user-verified"] = s.verified ? "1" : "0"; req.headers["x-user-status"] = s.status;

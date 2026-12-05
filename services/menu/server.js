@@ -5,8 +5,7 @@ const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 
 const { BUCKET, CDN_DOMAIN } = process.env;
 const UP = process.env.UPLOAD_DIR || "/data/uploads";
-const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-const UUID = /^[0-9a-f-]{36}$/;
+const { EXT, UUID, dish, createOkImg, isValidDishInput } = require("./logic");
 const s3 = new S3Client({ region: process.env.AWS_REGION || "ap-south-1" });
 
 const pool = mysql.createPool({
@@ -17,10 +16,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const w = (f) => (req, res) => f(req, res).catch((e) => { console.error(e); res.status(500).json({ error: "server error" }); });
 const need = (r) => (req, res, next) => req.headers["x-user-role"] === r ? next() : res.status(403).json({ error: "forbidden" });
 const uid = (req) => req.headers["x-user-id"];
-const dish = (d) => ({ id: d.id, restaurantId: d.restaurant_id, name: d.name, description: d.description, price: d.price_paise / 100,
-  category: d.category, veg: !!d.veg, imageUrl: d.image_url, available: !!d.available });
-const okImg = (u) => !u || /^\/api\/uploads\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(u) ||
-  (CDN_DOMAIN && u.startsWith(`https://${CDN_DOMAIN}/dishes/`));
+const okImg = createOkImg(CDN_DOMAIN);
 
 async function init() {
   for (let i = 0; ; i++) {
@@ -109,7 +105,7 @@ app.post("/restaurants", need("restaurant"), w(async (req, res) => {
 app.post("/dishes", need("restaurant"), w(async (req, res) => {
   const b = req.body || {};
   const price = Math.round(Number(b.price) * 100);
-  if (!b.name || b.name.length < 2 || b.name.length > 80 || !(price >= 100 && price <= 1000000) || !okImg(b.imageUrl))
+  if (!isValidDishInput(b, okImg))
     return res.status(400).json({ error: "Check the dish name, price and photo." });
   const [[r]] = await pool.query("SELECT id FROM restaurants WHERE owner_id=?", [uid(req)]);
   if (!r) return res.status(400).json({ error: "Create your restaurant first." });
