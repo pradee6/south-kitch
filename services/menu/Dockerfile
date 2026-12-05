@@ -2,7 +2,7 @@ FROM node:20-alpine
 WORKDIR /app
 COPY package.json ./
 RUN npm install --omit=dev
-COPY server.js ./
+COPY server.js logic.js ./
 RUN mkdir -p /data/uploads && chown -R node:node /data
 USER node
 EXPOSE 3000
