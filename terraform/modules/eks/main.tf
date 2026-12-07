@@ -1,3 +1,18 @@
+resource "aws_kms_key" "eks_secrets" {
+  description             = "${var.project_name}-${var.environment} EKS secrets encryption"
+  enable_key_rotation     = true
+  deletion_window_in_days = 30
+
+  tags = {
+    Name = "${var.project_name}-${var.environment}-eks-secrets-key"
+  }
+}
+
+resource "aws_kms_alias" "eks_secrets" {
+  name          = "alias/${var.project_name}-${var.environment}-eks-secrets"
+  target_key_id = aws_kms_key.eks_secrets.key_id
+}
+
 resource "aws_eks_cluster" "main" {
   name     = "${var.project_name}-${var.environment}-eks"
   role_arn = var.cluster_role_arn
@@ -11,10 +26,22 @@ resource "aws_eks_cluster" "main" {
     public_access_cidrs     = var.cluster_endpoint_public_access_cidrs
   }
 
+  encryption_config {
+    provider {
+      key_arn = aws_kms_key.eks_secrets.arn
+    }
+
+    resources = ["secrets"]
+  }
+
   enabled_cluster_log_types = ["api", "audit", "authenticator", "controllerManager", "scheduler"]
 
-  depends_on = [aws_cloudwatch_log_group.eks]
-  tags       = { Name = "${var.project_name}-${var.environment}-eks" }
+  depends_on = [
+    aws_cloudwatch_log_group.eks,
+    aws_kms_key.eks_secrets
+  ]
+
+  tags = { Name = "${var.project_name}-${var.environment}-eks" }
 }
 
 resource "aws_cloudwatch_log_group" "eks" {
@@ -38,7 +65,6 @@ resource "aws_eks_node_group" "main" {
   update_config {
     max_unavailable = 1
   }
-
 
   tags = { Name = "${var.project_name}-${var.environment}-eks-workers" }
 }

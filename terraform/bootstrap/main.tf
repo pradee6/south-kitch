@@ -1,3 +1,22 @@
+resource "aws_kms_key" "terraform_state" {
+  description             = "Customer-managed encryption key for South Kitch Terraform state"
+  enable_key_rotation     = true
+  deletion_window_in_days = 30
+
+  lifecycle {
+    prevent_destroy = true
+  }
+
+  tags = {
+    Name = "south-kitch-terraform-state-key"
+  }
+}
+
+resource "aws_kms_alias" "terraform_state" {
+  name          = "alias/south-kitch-terraform-state"
+  target_key_id = aws_kms_key.terraform_state.key_id
+}
+
 resource "aws_s3_bucket" "terraform_state" {
   bucket = var.state_bucket_name
 
@@ -23,8 +42,11 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "terraform_state" 
 
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.terraform_state.arn
     }
+
+    bucket_key_enabled = true
   }
 }
 

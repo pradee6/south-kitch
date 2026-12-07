@@ -20,15 +20,17 @@ resource "aws_security_group" "alb" {
   }
 
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    description     = "Allow traffic to EKS worker nodes"
+    from_port       = 0
+    to_port         = 0
+    protocol        = "-1"
+    security_groups = [aws_security_group.eks_nodes.id]
   }
 
   tags = { Name = "${var.project_name}-${var.environment}-alb-sg" }
 }
 
+#trivy:ignore:AWS-0104:Worker nodes require outbound access to AWS services through NAT.
 resource "aws_security_group" "eks_nodes" {
   name_prefix = "${var.project_name}-${var.environment}-eks-nodes-"
   description = "Worker node traffic within the VPC."
@@ -68,13 +70,5 @@ resource "aws_security_group" "rds" {
     protocol        = "tcp"
     security_groups = [aws_security_group.eks_nodes.id]
   }
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
   tags = { Name = "${var.project_name}-${var.environment}-rds-sg" }
 }
