@@ -1,0 +1,68 @@
+# Default configuration values for the South Kitch Helm chart.
+
+# Container image configuration for all five services.
+images:
+  # Frontend service Docker image.
+  frontend:
+    repository: "040189802849.dkr.ecr.ap-south-1.amazonaws.com/south-kitch/dev/frontend"
+    # ECR repository containing the frontend image.
+    tag: "latest"
+    # Default image tag; Dev deployment will override this with Jenkins build number.
+
+  # Gateway service Docker image.
+  gateway:
+    repository: "040189802849.dkr.ecr.ap-south-1.amazonaws.com/south-kitch/dev/gateway"
+    # ECR repository containing the gateway image.
+    tag: "latest"
+    # Default image tag.
+
+  # Auth service Docker image.
+  auth:
+    repository: "040189802849.dkr.ecr.ap-south-1.amazonaws.com/south-kitch/dev/auth"
+    # ECR repository containing the auth image.
+    tag: "latest"
+    # Default image tag.
+
+  # Menu service Docker image.
+  menu:
+    repository: "040189802849.dkr.ecr.ap-south-1.amazonaws.com/south-kitch/dev/menu"
+    # ECR repository containing the menu image.
+    tag: "latest"
+    # Default image tag.
+
+  # Order service Docker image.
+  order:
+    repository: "040189802849.dkr.ecr.ap-south-1.amazonaws.com/south-kitch/dev/order"
+    # ECR repository containing the order image.
+    tag: "latest"
+    # Default image tag.
+
+# Kubernetes deployment configuration.
+replicaCount: 1
+# Runs one pod replica per service initially.
+
+# Kubernetes container image pull policy.
+imagePullPolicy: IfNotPresent
+# Uses a locally cached image when the requested image is already available.
+
+# Kubernetes service configuration.
+service:
+  type: ClusterIP
+  # Exposes services internally within the Kubernetes cluster.
+
+# Container ports used by South Kitch.
+ports:
+  frontend: 8080
+  # Frontend Nginx listens on port 8080.
+
+  gateway: 3000
+  # Gateway Node.js application listens on port 3000.
+
+  auth: 3000
+  # Auth Node.js application listens on port 3000.
+
+  menu: 3000
+  # Menu Node.js application listens on port 3000.
+
+  order: 3000
+  # Order Node.js application listens on port 3000.

@@ -1,0 +1,186 @@
+# Creates a Kubernetes Service for the South Kitch frontend.
+apiVersion: v1
+# Specifies the Kubernetes Service API version.
+
+kind: Service
+# Tells Kubernetes to create a Service.
+
+metadata:
+  # Contains Service identification information.
+  name: frontend
+  # Internal DNS name: frontend.
+
+  labels:
+    # Identifies this Service.
+    app: south-kitch-frontend
+
+spec:
+  # Defines how the Service operates.
+  type: ClusterIP
+  # Makes the frontend accessible internally within the cluster.
+
+  selector:
+    # Finds pods matching this label.
+    app: south-kitch-frontend
+    # Must match the frontend Deployment pod label.
+
+  ports:
+    # Defines the network ports.
+    - name: http
+      # Names this port HTTP.
+      protocol: TCP
+      # Uses TCP communication.
+      port: 80
+      # Service listens on port 80.
+      targetPort: 8080
+      # Forwards traffic to the frontend container's port 8080.
+---
+# Separates the Gateway Service from the Frontend Service.
+
+apiVersion: v1
+# Specifies the Kubernetes Service API version.
+
+kind: Service
+# Creates a Kubernetes Service.
+
+metadata:
+  name: gateway
+  # Internal DNS name: gateway.
+
+  labels:
+    app: south-kitch-gateway
+    # Identifies this as the Gateway Service.
+
+spec:
+  type: {{ .Values.service.type }}
+  # Gets the Service type (ClusterIP) from values.yaml.
+
+  selector:
+    app: south-kitch-gateway
+    # Routes traffic to Gateway pods with this label.
+
+  ports:
+    - name: http
+      # Names this port HTTP.
+
+      protocol: TCP
+      # Uses TCP communication.
+
+      port: {{ .Values.ports.gateway }}
+      # Service listens on Gateway port 3000.
+
+      targetPort: {{ .Values.ports.gateway }}
+      # Forwards traffic to container port 3000.
+
+---
+# Separates the Auth Service from the previous Service.
+
+apiVersion: v1
+# Specifies the Kubernetes Service API version.
+
+kind: Service
+# Creates a Kubernetes Service.
+
+metadata:
+  name: auth
+  # Internal DNS name: auth.
+
+  labels:
+    app: south-kitch-auth
+    # Identifies this as the Auth Service.
+
+spec:
+  type: {{ .Values.service.type }}
+  # Gets the Service type (ClusterIP) from values.yaml.
+
+  selector:
+    app: south-kitch-auth
+    # Routes traffic to Auth pods with this label.
+
+  ports:
+    - name: http
+      # Names this port HTTP.
+
+      protocol: TCP
+      # Uses TCP communication.
+
+      port: {{ .Values.ports.auth }}
+      # Service listens on port 3000.
+
+      targetPort: {{ .Values.ports.auth }}
+      # Forwards traffic to the Auth container's port 3000.
+
+---
+# Separates the Menu Service from the previous Service.
+
+apiVersion: v1
+# Specifies the Kubernetes Service API version.
+
+kind: Service
+# Creates a Kubernetes Service.
+
+metadata:
+  name: menu
+  # Internal DNS name: menu.
+
+  labels:
+    app: south-kitch-menu
+    # Identifies this as the Menu Service.
+
+spec:
+  type: {{ .Values.service.type }}
+  # Gets the Service type (ClusterIP) from values.yaml.
+
+  selector:
+    app: south-kitch-menu
+    # Routes traffic to Menu pods with this label.
+
+  ports:
+    - name: http
+      # Names this port HTTP.
+
+      protocol: TCP
+      # Uses TCP communication.
+
+      port: {{ .Values.ports.menu }}
+      # Service listens on port 3000.
+
+      targetPort: {{ .Values.ports.menu }}
+      # Forwards traffic to the Menu container's port 3000.
+---
+# Separates the Order Service from the previous Service.
+
+apiVersion: v1
+# Specifies the Kubernetes Service API version.
+
+kind: Service
+# Creates a Kubernetes Service.
+
+metadata:
+  name: order
+  # Internal DNS name: order.
+
+  labels:
+    app: south-kitch-order
+    # Identifies this as the Order Service.
+
+spec:
+  type: {{ .Values.service.type }}
+  # Gets the Service type (ClusterIP) from values.yaml.
+
+  selector:
+    app: south-kitch-order
+    # Routes traffic to Order pods with this label.
+
+  ports:
+    - name: http
+      # Names this port HTTP.
+
+      protocol: TCP
+      # Uses TCP communication.
+
+      port: {{ .Values.ports.order }}
+      # Service listens on port 3000.
+
+      targetPort: {{ .Values.ports.order }}
+      # Forwards traffic to the Order container's port 3000.

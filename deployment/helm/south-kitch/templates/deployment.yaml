@@ -1,0 +1,263 @@
+# Creates a Kubernetes Deployment for the South Kitch frontend.
+apiVersion: apps/v1
+# Specifies the Kubernetes Deployment API version.
+
+kind: Deployment
+# Tells Kubernetes to create a Deployment resource.
+
+metadata:
+  # Contains information identifying this Deployment.
+  name: south-kitch-frontend
+  # Unique name of the frontend Deployment.
+
+  labels:
+    # Labels help Kubernetes identify and organize resources.
+    app: south-kitch-frontend
+    # Identifies this application as the frontend.
+
+spec:
+  # Defines the desired Deployment configuration.
+  replicas: {{ .Values.replicaCount }}
+  # Gets the number of replicas from values.yaml.
+
+  selector:
+    # Identifies which pods this Deployment manages.
+    matchLabels:
+      app: south-kitch-frontend
+      # Must match the pod template label below.
+
+  template:
+    # Defines the pods created by this Deployment.
+    metadata:
+      labels:
+        app: south-kitch-frontend
+        # Assigns the frontend label to each pod.
+
+    spec:
+      # Defines the pod configuration.
+      containers:
+        # Lists the containers running inside the pod.
+
+        - name: frontend
+          # Name of the frontend container.
+
+          image: "{{ .Values.images.frontend.repository }}:{{ .Values.images.frontend.tag }}"
+          # Gets the Docker image repository and tag from values.yaml.
+
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          # Defines when Kubernetes should download the container image.
+
+          ports:
+            # Defines the container network ports.
+            - name: http
+              # Name of the frontend HTTP port.
+              containerPort: {{ .Values.ports.frontend }}
+              # Frontend Nginx listens on port 8080.
+              protocol: TCP
+              # Uses TCP communication.
+---
+# Separates the Gateway Deployment from the Frontend Deployment.
+
+apiVersion: apps/v1
+# Kubernetes Deployment API version.
+
+kind: Deployment
+# Creates a Kubernetes Deployment.
+
+metadata:
+  name: south-kitch-gateway
+  # Unique Gateway Deployment name.
+
+  labels:
+    app: south-kitch-gateway
+    # Identifies Gateway resources.
+
+spec:
+  replicas: {{ .Values.replicaCount }}
+  # Gets replica count from values.yaml.
+
+  selector:
+    matchLabels:
+      app: south-kitch-gateway
+      # Selects Gateway pods.
+
+  template:
+    metadata:
+      labels:
+        app: south-kitch-gateway
+        # Assigns the Gateway label to pods.
+
+    spec:
+      containers:
+        - name: gateway
+          # Gateway container name.
+
+          image: "{{ .Values.images.gateway.repository }}:{{ .Values.images.gateway.tag }}"
+          # Gets Gateway image repository and tag from values.yaml.
+
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          # Defines the image pull policy.
+
+          ports:
+            - name: http
+              # Names the application port.
+              containerPort: {{ .Values.ports.gateway }}
+              # Gateway listens on port 3000.
+              protocol: TCP
+              # Uses TCP communication.
+---
+# Separates the Auth Deployment from the previous Deployment.
+
+apiVersion: apps/v1
+# Specifies the Kubernetes Deployment API version.
+
+kind: Deployment
+# Creates a Kubernetes Deployment.
+
+metadata:
+  name: south-kitch-auth
+  # Unique name of the Auth Deployment.
+
+  labels:
+    app: south-kitch-auth
+    # Identifies Auth resources.
+
+spec:
+  replicas: {{ .Values.replicaCount }}
+  # Gets the replica count from values.yaml.
+
+  selector:
+    matchLabels:
+      app: south-kitch-auth
+      # Selects Auth pods managed by this Deployment.
+
+  template:
+    metadata:
+      labels:
+        app: south-kitch-auth
+        # Assigns the Auth label to each pod.
+
+    spec:
+      containers:
+        - name: auth
+          # Names the Auth container.
+
+          image: "{{ .Values.images.auth.repository }}:{{ .Values.images.auth.tag }}"
+          # Gets the Auth Docker image repository and tag from values.yaml.
+
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          # Gets the image pull policy from values.yaml.
+
+          ports:
+            - name: http
+              # Names the application port.
+
+              containerPort: {{ .Values.ports.auth }}
+              # Auth listens on port 3000.
+
+              protocol: TCP
+              # Uses TCP communication.
+---
+# Separates the Menu Deployment from the previous Deployment.
+
+apiVersion: apps/v1
+# Specifies the Kubernetes Deployment API version.
+
+kind: Deployment
+# Creates a Kubernetes Deployment.
+
+metadata:
+  name: south-kitch-menu
+  # Unique name of the Menu Deployment.
+
+  labels:
+    app: south-kitch-menu
+    # Identifies Menu resources.
+
+spec:
+  replicas: {{ .Values.replicaCount }}
+  # Gets the replica count from values.yaml.
+
+  selector:
+    matchLabels:
+      app: south-kitch-menu
+      # Selects Menu pods managed by this Deployment.
+
+  template:
+    metadata:
+      labels:
+        app: south-kitch-menu
+        # Assigns the Menu label to each pod.
+
+    spec:
+      containers:
+        - name: menu
+          # Names the Menu container.
+
+          image: "{{ .Values.images.menu.repository }}:{{ .Values.images.menu.tag }}"
+          # Gets the Menu Docker image repository and tag from values.yaml.
+
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          # Gets the image pull policy from values.yaml.
+
+          ports:
+            - name: http
+              # Names the application port.
+
+              containerPort: {{ .Values.ports.menu }}
+              # Menu listens on port 3000.
+
+              protocol: TCP
+              # Uses TCP communication.
+---
+# Separates the Order Deployment from the previous Deployment.
+
+apiVersion: apps/v1
+# Specifies the Kubernetes Deployment API version.
+
+kind: Deployment
+# Creates a Kubernetes Deployment.
+
+metadata:
+  name: south-kitch-order
+  # Unique name of the Order Deployment.
+
+  labels:
+    app: south-kitch-order
+    # Identifies Order resources.
+
+spec:
+  replicas: {{ .Values.replicaCount }}
+  # Gets the replica count from values.yaml.
+
+  selector:
+    matchLabels:
+      app: south-kitch-order
+      # Selects Order pods managed by this Deployment.
+
+  template:
+    metadata:
+      labels:
+        app: south-kitch-order
+        # Assigns the Order label to each pod.
+
+    spec:
+      containers:
+        - name: order
+          # Names the Order container.
+
+          image: "{{ .Values.images.order.repository }}:{{ .Values.images.order.tag }}"
+          # Gets the Order Docker image repository and tag from values.yaml.
+
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          # Gets the image pull policy from values.yaml.
+
+          ports:
+            - name: http
+              # Names the application port.
+
+              containerPort: {{ .Values.ports.order }}
+              # Order listens on port 3000.
+
+              protocol: TCP
+              # Uses TCP communication.

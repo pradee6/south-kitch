@@ -1,0 +1,22 @@
+apiVersion: v2
+# Specifies the Helm chart format version.
+# v2 is used for Helm 3 application charts.
+
+name: south-kitch
+# Defines the name of our Helm chart.
+# This chart manages all five South Kitch services.
+
+description: Helm chart for South Kitch microservices
+# Provides a short description of this Helm chart.
+
+type: application
+# Specifies that this chart deploys applications.
+# It is not a library chart.
+
+version: 0.1.0
+# Defines the Helm chart version.
+# We increase this when we change the chart configuration.
+
+appVersion: "1.0.0"
+# Defines the application version.
+# This is informational metadata, not the Docker image tag.
