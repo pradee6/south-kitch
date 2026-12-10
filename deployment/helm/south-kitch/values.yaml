@@ -6,35 +6,35 @@ images:
   frontend:
     repository: "040189802849.dkr.ecr.ap-south-1.amazonaws.com/south-kitch/dev/frontend"
     # ECR repository containing the frontend image.
-    tag: "latest"
+    tag: "75"
     # Default image tag; Dev deployment will override this with Jenkins build number.
 
   # Gateway service Docker image.
   gateway:
     repository: "040189802849.dkr.ecr.ap-south-1.amazonaws.com/south-kitch/dev/gateway"
     # ECR repository containing the gateway image.
-    tag: "latest"
+    tag: "75"
     # Default image tag.
 
   # Auth service Docker image.
   auth:
     repository: "040189802849.dkr.ecr.ap-south-1.amazonaws.com/south-kitch/dev/auth"
     # ECR repository containing the auth image.
-    tag: "latest"
+    tag: "75"
     # Default image tag.
 
   # Menu service Docker image.
   menu:
     repository: "040189802849.dkr.ecr.ap-south-1.amazonaws.com/south-kitch/dev/menu"
     # ECR repository containing the menu image.
-    tag: "latest"
+    tag: "75"
     # Default image tag.
 
   # Order service Docker image.
   order:
     repository: "040189802849.dkr.ecr.ap-south-1.amazonaws.com/south-kitch/dev/order"
     # ECR repository containing the order image.
-    tag: "latest"
+    tag: "75"
     # Default image tag.
 
 # Kubernetes deployment configuration.
