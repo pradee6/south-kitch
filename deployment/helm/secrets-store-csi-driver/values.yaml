@@ -1,0 +1,26 @@
+# ============================================================
+# SECRETS STORE CSI DRIVER CONFIGURATION
+# ============================================================
+
+linux:
+  enabled: true
+  # Installs the CSI Driver on Linux EKS worker nodes.
+
+windows:
+  enabled: false
+  # Disables Windows worker node support.
+
+syncSecret:
+  enabled: true
+  # Allows AWS secrets to synchronize into Kubernetes Secrets.
+  # Applications can then read them as environment variables.
+
+enableSecretRotation: false
+# Disables automatic periodic secret rotation for now.
+
+rbac:
+  install: true
+  # Installs the Kubernetes RBAC permissions required by the driver.
+
+automountServiceAccountToken: true
+# Allows CSI Driver components to access Kubernetes API credentials.

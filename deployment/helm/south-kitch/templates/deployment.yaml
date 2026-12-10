@@ -1,72 +1,77 @@
-# Creates a Kubernetes Deployment for the South Kitch frontend.
+
+# ============================================================
+# 1. FRONTEND DEPLOYMENT
+# ============================================================
+
 apiVersion: apps/v1
-# Specifies the Kubernetes Deployment API version.
+# Specifies the Kubernetes API version used for Deployments.
 
 kind: Deployment
 # Tells Kubernetes to create a Deployment resource.
 
 metadata:
-  # Contains information identifying this Deployment.
   name: south-kitch-frontend
-  # Unique name of the frontend Deployment.
+  # Unique name of the Frontend Deployment.
 
   labels:
-    # Labels help Kubernetes identify and organize resources.
     app: south-kitch-frontend
-    # Identifies this application as the frontend.
+    # Identifies this Deployment using a label.
 
 spec:
-  # Defines the desired Deployment configuration.
   replicas: {{ .Values.replicaCount }}
-  # Gets the number of replicas from values.yaml.
+  # Gets the number of replicas from Helm values.yaml.
 
   selector:
-    # Identifies which pods this Deployment manages.
     matchLabels:
       app: south-kitch-frontend
-      # Must match the pod template label below.
+      # Identifies which pods this Deployment manages.
 
   template:
-    # Defines the pods created by this Deployment.
     metadata:
       labels:
         app: south-kitch-frontend
-        # Assigns the frontend label to each pod.
+        # Assigns this label to every Frontend pod.
 
     spec:
-      # Defines the pod configuration.
       containers:
-        # Lists the containers running inside the pod.
+        # Defines the containers running inside the pod.
 
         - name: frontend
-          # Name of the frontend container.
+          # Name of the Frontend container.
 
           image: "{{ .Values.images.frontend.repository }}:{{ .Values.images.frontend.tag }}"
-          # Gets the Docker image repository and tag from values.yaml.
+          # Gets the Frontend Docker image repository and tag from values.yaml.
 
           imagePullPolicy: {{ .Values.imagePullPolicy }}
           # Defines when Kubernetes should download the container image.
 
           ports:
-            # Defines the container network ports.
             - name: http
-              # Name of the frontend HTTP port.
+              # Names the HTTP port.
+
               containerPort: {{ .Values.ports.frontend }}
-              # Frontend Nginx listens on port 8080.
+              # Gets the Frontend container port from values.yaml.
+
               protocol: TCP
               # Uses TCP communication.
+
 ---
-# Separates the Gateway Deployment from the Frontend Deployment.
+# Separates the Frontend Deployment from the Gateway Deployment.
+
+
+# ============================================================
+# 2. GATEWAY DEPLOYMENT
+# ============================================================
 
 apiVersion: apps/v1
-# Kubernetes Deployment API version.
+# Specifies the Kubernetes Deployment API version.
 
 kind: Deployment
 # Creates a Kubernetes Deployment.
 
 metadata:
   name: south-kitch-gateway
-  # Unique Gateway Deployment name.
+  # Unique name of the Gateway Deployment.
 
   labels:
     app: south-kitch-gateway
@@ -74,39 +79,83 @@ metadata:
 
 spec:
   replicas: {{ .Values.replicaCount }}
-  # Gets replica count from values.yaml.
+  # Gets the replica count from values.yaml.
 
   selector:
     matchLabels:
       app: south-kitch-gateway
-      # Selects Gateway pods.
+      # Selects Gateway pods managed by this Deployment.
 
   template:
     metadata:
       labels:
         app: south-kitch-gateway
-        # Assigns the Gateway label to pods.
+        # Assigns the Gateway label to each pod.
 
     spec:
+      serviceAccountName: south-kitch-secrets-sa
+      # Uses the Kubernetes ServiceAccount associated with
+      # the AWS IAM role through EKS Pod Identity.
+
+      volumes:
+        - name: secrets-store-inline
+          # Defines a volume for retrieving AWS secrets.
+
+          csi:
+            # Uses the Container Storage Interface driver.
+
+            driver: secrets-store.csi.k8s.io
+            # Identifies the Secrets Store CSI Driver.
+
+            readOnly: true
+            # Allows read-only access to the mounted secrets.
+
+            volumeAttributes:
+              secretProviderClass: south-kitch-gateway-secrets
+              # Specifies which SecretProviderClass retrieves Gateway secrets.
+
       containers:
         - name: gateway
-          # Gateway container name.
+          # Names the Gateway container.
 
           image: "{{ .Values.images.gateway.repository }}:{{ .Values.images.gateway.tag }}"
-          # Gets Gateway image repository and tag from values.yaml.
+          # Gets Gateway Docker image repository and tag from values.yaml.
 
           imagePullPolicy: {{ .Values.imagePullPolicy }}
-          # Defines the image pull policy.
+          # Defines when Kubernetes downloads the image.
+
+          envFrom:
+            - secretRef:
+                name: gateway-secrets
+                # Loads environment variables from the Kubernetes Secret.
+
+          volumeMounts:
+            - name: secrets-store-inline
+              # Connects the container to the CSI volume.
+
+              mountPath: /mnt/secrets-store
+              # Makes retrieved secrets available as files at this path.
+
+              readOnly: true
+              # Prevents the container from modifying mounted files.
 
           ports:
             - name: http
-              # Names the application port.
+              # Names the Gateway HTTP port.
+
               containerPort: {{ .Values.ports.gateway }}
-              # Gateway listens on port 3000.
+              # Gets the Gateway container port from values.yaml.
+
               protocol: TCP
               # Uses TCP communication.
+
 ---
-# Separates the Auth Deployment from the previous Deployment.
+# Separates the Gateway Deployment from the Auth Deployment.
+
+
+# ============================================================
+# 3. AUTH DEPLOYMENT
+# ============================================================
 
 apiVersion: apps/v1
 # Specifies the Kubernetes Deployment API version.
@@ -138,6 +187,26 @@ spec:
         # Assigns the Auth label to each pod.
 
     spec:
+      serviceAccountName: south-kitch-secrets-sa
+      # Connects Auth pods to the AWS IAM role through Pod Identity.
+
+      volumes:
+        - name: secrets-store-inline
+          # Defines the volume used to retrieve Auth secrets.
+
+          csi:
+            # Uses the Secrets Store CSI Driver.
+
+            driver: secrets-store.csi.k8s.io
+            # Identifies the CSI driver.
+
+            readOnly: true
+            # Provides read-only access.
+
+            volumeAttributes:
+              secretProviderClass: south-kitch-auth-secrets
+              # Selects the Auth SecretProviderClass.
+
       containers:
         - name: auth
           # Names the Auth container.
@@ -146,19 +215,41 @@ spec:
           # Gets the Auth Docker image repository and tag from values.yaml.
 
           imagePullPolicy: {{ .Values.imagePullPolicy }}
-          # Gets the image pull policy from values.yaml.
+          # Defines the image download policy.
+
+          envFrom:
+            - secretRef:
+                name: auth-secrets
+                # Loads Auth credentials and database settings
+                # from the synchronized Kubernetes Secret.
+
+          volumeMounts:
+            - name: secrets-store-inline
+              # Connects Auth to the CSI volume.
+
+              mountPath: /mnt/secrets-store
+              # Mounts retrieved secrets as files.
+
+              readOnly: true
+              # Prevents modification of mounted files.
 
           ports:
             - name: http
-              # Names the application port.
+              # Names the Auth HTTP port.
 
               containerPort: {{ .Values.ports.auth }}
-              # Auth listens on port 3000.
+              # Gets the Auth container port from values.yaml.
 
               protocol: TCP
               # Uses TCP communication.
+
 ---
-# Separates the Menu Deployment from the previous Deployment.
+# Separates the Auth Deployment from the Menu Deployment.
+
+
+# ============================================================
+# 4. MENU DEPLOYMENT
+# ============================================================
 
 apiVersion: apps/v1
 # Specifies the Kubernetes Deployment API version.
@@ -190,6 +281,26 @@ spec:
         # Assigns the Menu label to each pod.
 
     spec:
+      serviceAccountName: south-kitch-secrets-sa
+      # Connects Menu pods to the AWS IAM role through Pod Identity.
+
+      volumes:
+        - name: secrets-store-inline
+          # Defines the volume for retrieving database secrets.
+
+          csi:
+            # Uses the Secrets Store CSI Driver.
+
+            driver: secrets-store.csi.k8s.io
+            # Identifies the CSI driver.
+
+            readOnly: true
+            # Provides read-only access.
+
+            volumeAttributes:
+              secretProviderClass: south-kitch-menu-secrets
+              # Selects the Menu SecretProviderClass.
+
       containers:
         - name: menu
           # Names the Menu container.
@@ -198,19 +309,40 @@ spec:
           # Gets the Menu Docker image repository and tag from values.yaml.
 
           imagePullPolicy: {{ .Values.imagePullPolicy }}
-          # Gets the image pull policy from values.yaml.
+          # Defines the image download policy.
+
+          envFrom:
+            - secretRef:
+                name: menu-secrets
+                # Loads Menu database credentials from the Kubernetes Secret.
+
+          volumeMounts:
+            - name: secrets-store-inline
+              # Connects Menu to the CSI volume.
+
+              mountPath: /mnt/secrets-store
+              # Mounts retrieved secrets as files.
+
+              readOnly: true
+              # Prevents modification of mounted files.
 
           ports:
             - name: http
-              # Names the application port.
+              # Names the Menu HTTP port.
 
               containerPort: {{ .Values.ports.menu }}
-              # Menu listens on port 3000.
+              # Gets the Menu container port from values.yaml.
 
               protocol: TCP
               # Uses TCP communication.
+
 ---
-# Separates the Order Deployment from the previous Deployment.
+# Separates the Menu Deployment from the Order Deployment.
+
+
+# ============================================================
+# 5. ORDER DEPLOYMENT
+# ============================================================
 
 apiVersion: apps/v1
 # Specifies the Kubernetes Deployment API version.
@@ -242,6 +374,26 @@ spec:
         # Assigns the Order label to each pod.
 
     spec:
+      serviceAccountName: south-kitch-secrets-sa
+      # Connects Order pods to the AWS IAM role through Pod Identity.
+
+      volumes:
+        - name: secrets-store-inline
+          # Defines the volume for retrieving Order secrets.
+
+          csi:
+            # Uses the Secrets Store CSI Driver.
+
+            driver: secrets-store.csi.k8s.io
+            # Identifies the CSI driver.
+
+            readOnly: true
+            # Provides read-only access.
+
+            volumeAttributes:
+              secretProviderClass: south-kitch-order-secrets
+              # Selects the Order SecretProviderClass.
+
       containers:
         - name: order
           # Names the Order container.
@@ -250,14 +402,30 @@ spec:
           # Gets the Order Docker image repository and tag from values.yaml.
 
           imagePullPolicy: {{ .Values.imagePullPolicy }}
-          # Gets the image pull policy from values.yaml.
+          # Defines the image download policy.
+
+          envFrom:
+            - secretRef:
+                name: order-secrets
+                # Loads Order database and payment credentials
+                # from the synchronized Kubernetes Secret.
+
+          volumeMounts:
+            - name: secrets-store-inline
+              # Connects Order to the CSI volume.
+
+              mountPath: /mnt/secrets-store
+              # Mounts retrieved secrets as files.
+
+              readOnly: true
+              # Prevents modification of mounted files.
 
           ports:
             - name: http
-              # Names the application port.
+              # Names the Order HTTP port.
 
               containerPort: {{ .Values.ports.order }}
-              # Order listens on port 3000.
+              # Gets the Order container port from values.yaml.
 
               protocol: TCP
               # Uses TCP communication.
