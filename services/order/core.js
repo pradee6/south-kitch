@@ -1,10 +1,18 @@
 // Shared helpers for the order service: DB pool, errors, settings, audit, notifications, ledger.
-const mysql = require("mysql2/promise"), crypto = require("crypto");
+const mysql = require("mysql2/promise"), crypto = require("crypto"), fs = require("fs");
 const { balanced } = require("./finance");
 
 const pool = mysql.createPool({
-  host: process.env.DB_HOST, user: process.env.DB_USER, password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME, connectionLimit: 20, charset: "utf8mb4",
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  connectionLimit: 20,
+  charset: "utf8mb4",
+  ssl: {
+    ca: fs.readFileSync("/app/global-bundle.pem"),
+    rejectUnauthorized: true
+  }
 });
 const UUID = /^[0-9a-f-]{36}$/;
 class HttpError extends Error { constructor(status, message) { super(message); this.status = status; } }

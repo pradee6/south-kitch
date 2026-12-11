@@ -14,8 +14,16 @@ const DOCS = process.env.DOCS_DIR || "/data/docs";                 // private do
 const MAX_FAILS = 5, LOCK_MINUTES = 15;
 
 const pool = mysql.createPool({
-  host: process.env.DB_HOST, user: process.env.DB_USER, password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME, connectionLimit: 10, charset: "utf8mb4",
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  connectionLimit: 10,
+  charset: "utf8mb4",
+  ssl: {
+    ca: fs.readFileSync("/app/global-bundle.pem"),
+    rejectUnauthorized: true
+  }
 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 class HttpError extends Error { constructor(s, m, extra) { super(m); this.status = s; this.extra = extra || {}; } }
