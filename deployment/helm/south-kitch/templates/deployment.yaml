@@ -127,7 +127,17 @@ spec:
           envFrom:
             - secretRef:
                 name: gateway-secrets
-                # Loads environment variables from the Kubernetes Secret.
+                # Loads JWT_SECRET from the Kubernetes Secret.
+
+          env:
+            - name: AUTH_URL
+              value: "http://auth:3000"
+
+            - name: MENU_URL
+              value: "http://menu:3000"
+
+            - name: ORDER_URL
+              value: "http://order:3000"
 
           volumeMounts:
             - name: secrets-store-inline
