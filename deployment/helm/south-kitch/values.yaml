@@ -27,7 +27,7 @@ images:
   menu:
     repository: "040189802849.dkr.ecr.ap-south-1.amazonaws.com/south-kitch/dev/menu"
     # ECR repository containing the menu image.
-    tag: "75"
+    tag: "79"
     # Default image tag.
 
   # Order service Docker image.
