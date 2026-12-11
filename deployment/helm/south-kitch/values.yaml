@@ -20,7 +20,7 @@ images:
   auth:
     repository: "040189802849.dkr.ecr.ap-south-1.amazonaws.com/south-kitch/dev/auth"
     # ECR repository containing the auth image.
-    tag: "75"
+    tag: "81"
     # Default image tag.
 
   # Menu service Docker image.
@@ -34,7 +34,7 @@ images:
   order:
     repository: "040189802849.dkr.ecr.ap-south-1.amazonaws.com/south-kitch/dev/order"
     # ECR repository containing the order image.
-    tag: "75"
+    tag: "81"
     # Default image tag.
 
 # Kubernetes deployment configuration.
