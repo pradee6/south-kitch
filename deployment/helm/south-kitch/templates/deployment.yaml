@@ -422,6 +422,10 @@ spec:
                 name: order-secrets
                 # Loads Order database and payment credentials
                 # from the synchronized Kubernetes Secret.
+          env:
+            - name: MENU_URL
+              value: "http://menu:3000"
+              # Internal Kubernetes URL of the Menu service.
 
           volumeMounts:
             - name: secrets-store-inline
