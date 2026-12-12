@@ -232,7 +232,10 @@ spec:
                 name: auth-secrets
                 # Loads Auth credentials and database settings
                 # from the synchronized Kubernetes Secret.
-
+          env:
+            - name: OTP_DEV_MODE
+              value: {{ .Values.auth.otpDevMode | quote }}
+              # Enables or disables demo OTP based on Helm values.
           volumeMounts:
             - name: secrets-store-inline
               # Connects Auth to the CSI volume.
