@@ -66,3 +66,6 @@ ports:
 
   order: 3000
   # Order Node.js application listens on port 3000.
+  # Auth service configuration.
+auth:
+  otpDevMode: true
