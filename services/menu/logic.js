@@ -20,10 +20,10 @@ function dish(d) {
     };
 }
 
-function createOkImg(cdnDomain) {
+function createOkImg() {
     return (u) => !u ||
         /^\/api\/uploads\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(u) ||
-        (cdnDomain && u.startsWith(`https://${cdnDomain}/dishes/`));
+        /^\/api\/dishes\/image\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(u);
 }
 
 function isValidDishInput(b, okImg) {

@@ -1,9 +1,9 @@
 const express = require("express"), mysql = require("mysql2/promise"), crypto = require("crypto");
 const fs = require("fs"), path = require("path");
-const { S3Client, PutObjectCommand } = require("@aws-sdk/client-s3");
+const { S3Client, PutObjectCommand, GetObjectCommand } = require("@aws-sdk/client-s3");
 const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 
-const { BUCKET, CDN_DOMAIN } = process.env;
+const { BUCKET } = process.env;
 const UP = process.env.UPLOAD_DIR || "/data/uploads";
 const { EXT, UUID, dish, createOkImg, isValidDishInput } = require("./logic");
 const s3 = new S3Client({ region: process.env.AWS_REGION || "ap-south-1" });
@@ -24,7 +24,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const w = (f) => (req, res) => f(req, res).catch((e) => { console.error(e); res.status(500).json({ error: "server error" }); });
 const need = (r) => (req, res, next) => req.headers["x-user-role"] === r ? next() : res.status(403).json({ error: "forbidden" });
 const uid = (req) => req.headers["x-user-id"];
-const okImg = createOkImg(CDN_DOMAIN);
+const okImg = createOkImg();
 
 async function init() {
   for (let i = 0; ; i++) {
@@ -76,7 +76,39 @@ app.get("/restaurants/:id/dishes", w(async (req, res) => {
   const [r] = await pool.query("SELECT * FROM dishes WHERE restaurant_id=? AND available=1 AND (SELECT is_open FROM restaurants WHERE id=?)=1 ORDER BY category,name", [req.params.id, req.params.id]);
   res.json(r.map(dish));
 }));
-app.use("/uploads", express.static(UP, { maxAge: "1h" })); // local-dev photo storage; production uses S3 + CloudFront
+
+// Retrieve dish images from private S3
+app.get("/dishes/image/:key", w(async (req, res) => {
+  if (!BUCKET || !/^[0-9a-f-]{36}\.(jpg|png|webp)$/.test(req.params.key)) {
+    return res.sendStatus(404);
+  }
+
+  const ext = req.params.key.split(".").pop();
+  const contentType = {
+    jpg: "image/jpeg",
+    png: "image/png",
+    webp: "image/webp"
+  }[ext];
+
+  try {
+    const result = await s3.send(new GetObjectCommand({
+      Bucket: BUCKET,
+      Key: "dishes/" + req.params.key
+    }));
+
+    res.setHeader("Content-Type", contentType);
+    res.setHeader("Cache-Control", "private, max-age=3600");
+    result.Body.pipe(res);
+  } catch (e) {
+    if (e.name === "NoSuchKey" || e.name === "NotFound") {
+      return res.sendStatus(404);
+    }
+    throw e;
+  }
+}));
+
+// Local-disk image serving for Docker Compose development
+app.use("/uploads", express.static(UP, { maxAge: "1h" }));
 
 // Restaurant partner
 app.get("/my/restaurant", need("restaurant"), w(async (req, res) => {
@@ -147,8 +179,20 @@ app.post("/dishes/upload-url", need("restaurant"), w(async (req, res) => {
   if (!ext) return res.status(400).json({ error: "Use a JPEG, PNG or WebP photo." });
   const key = crypto.randomUUID() + "." + ext;
   if (BUCKET) {
-    const url = await getSignedUrl(s3, new PutObjectCommand({ Bucket: BUCKET, Key: "dishes/" + key, ContentType: type }), { expiresIn: 300 });
-    return res.json({ uploadUrl: url, imageUrl: `https://${CDN_DOMAIN}/dishes/${key}` });
+    const url = await getSignedUrl(
+      s3,
+      new PutObjectCommand({
+        Bucket: BUCKET,
+        Key: "dishes/" + key,
+        ContentType: type
+      }),
+      { expiresIn: 300 }
+    );
+
+    return res.json({
+      uploadUrl: url,
+      imageUrl: `/api/dishes/image/${key}`
+    });
   }
   res.json({ uploadUrl: "/api/dishes/upload-local/" + key, imageUrl: "/api/uploads/" + key });
 }));

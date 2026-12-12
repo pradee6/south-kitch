@@ -40,25 +40,28 @@ test("maps database dish fields to API format", () => {
 });
 
 test("accepts valid local upload image URL", () => {
-    const okImg = createOkImg("cdn.example.com");
+    const okImg = createOkImg();
     assert.equal(
         okImg("/api/uploads/123e4567-e89b-12d3-a456-426614174000.jpg"),
         true
     );
 });
 
-test("accepts valid CDN image URL", () => {
-    const okImg = createOkImg("cdn.example.com");
-    assert.equal(okImg("https://cdn.example.com/dishes/burger.jpg"), true);
+test("accepts valid private S3 image proxy URL", () => {
+    const okImg = createOkImg();
+    assert.equal(
+        okImg("/api/dishes/image/123e4567-e89b-12d3-a456-426614174000.jpg"),
+        true
+    );
 });
 
 test("rejects unsupported image URL", () => {
-    const okImg = createOkImg("cdn.example.com");
+    const okImg = createOkImg();
     assert.equal(okImg("https://unknown.com/image.jpg"), false);
 });
 
 test("accepts valid dish input", () => {
-    const okImg = createOkImg("cdn.example.com");
+    const okImg = createOkImg();
     assert.equal(
         isValidDishInput({
             name: "Burger",
