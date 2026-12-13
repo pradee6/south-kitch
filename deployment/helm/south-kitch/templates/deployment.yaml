@@ -328,6 +328,14 @@ spec:
             - secretRef:
                 name: menu-secrets
                 # Loads Menu database credentials from the Kubernetes Secret.
+          env:
+            - name: BUCKET
+              value: "south-kitch-dev-restaurant-dishes"
+              # S3 bucket used to store restaurant dish images.
+
+            - name: AWS_REGION
+              value: "ap-south-1"
+              # AWS region where the S3 bucket exists.
 
           volumeMounts:
             - name: secrets-store-inline
