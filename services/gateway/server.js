@@ -21,9 +21,10 @@ const RULES = [
   ["GET", /^\/api\/auth\/admin\/(applications|users)$/, ADM],
   ["PATCH", new RegExp(`^/api/auth/admin/users/${U}/(approve|status)$`), ADM],
   ["PATCH", new RegExp(`^/api/auth/admin/documents/${U}$`), ADM],
-  // public catalogue
+ // public catalogue
   ["GET", new RegExp(`^/api/restaurants(/${U}/dishes)?$`), null],
   ["GET", P("/dishes"), null],
+  ["GET", new RegExp(`^/api/dishes/image/${U}\\.(jpg|png|webp)$`), null],
   ["GET", /^\/api\/uploads\/[\w.-]+$/, null],
   // restaurant partner (menu service)
   ["GET", P("/my/restaurant"), RES],
