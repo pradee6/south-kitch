@@ -13,7 +13,7 @@ images:
   gateway:
     repository: "040189802849.dkr.ecr.ap-south-1.amazonaws.com/south-kitch/dev/gateway"
     # ECR repository containing the gateway image.
-    tag: "75"
+    tag: "93"
     # Default image tag.
 
   # Auth service Docker image.
