@@ -1,0 +1,126 @@
+# Kubernetes API version for Prometheus Operator custom resources
+apiVersion: monitoring.coreos.com/v1
+
+# Specifies that this resource defines Prometheus alerting rules
+kind: PrometheusRule
+
+# Metadata contains identification information about this resource
+metadata:
+  name: south-kitch-alerts       # Name of our PrometheusRule resource
+  namespace: monitoring          # Create this resource in the monitoring namespace
+
+  labels:                         # Labels help Prometheus Operator identify this rule
+    release: kube-prometheus-stack  # Must match the Helm release label selected by Prometheus
+    app: south-kitch             # Identifies this rule as belonging to South Kitch
+
+# spec defines the actual Prometheus alert configuration
+spec:
+
+  # Groups organize related alert rules together
+  groups:
+
+    # First group: alerts related to EKS worker nodes
+    - name: south-kitch.node.alerts
+
+      # Contains individual node monitoring alert rules
+      rules:
+
+        # ALERT 1: Detect high CPU usage on worker nodes
+        - alert: HighNodeCPUUsage
+
+          # PromQL expression used to calculate CPU utilization
+          expr: |
+            100 * (1 - avg by (instance) (
+              rate(node_cpu_seconds_total{mode="idle"}[5m])
+            )) > 85
+
+          for: 5m                   # CPU must remain above 85% for 5 minutes
+
+          labels:
+            severity: warning       # Classifies this alert as a warning
+
+          annotations:
+            summary: "High CPU usage on worker node"  # Short alert title
+            description: "Worker node {{ $labels.instance }} CPU usage has exceeded 85% for 5 minutes."  # Detailed alert message; instance identifies the affected node
+
+        # ALERT 2: Detect high memory usage on worker nodes
+        - alert: HighNodeMemoryUsage
+
+          # Calculates memory utilization percentage
+          expr: |
+            100 * (1 -
+              node_memory_MemAvailable_bytes /
+              node_memory_MemTotal_bytes
+            ) > 85
+
+          for: 5m                   # Memory usage must remain above 85% for 5 minutes
+
+          labels:
+            severity: warning       # Classifies this alert as a warning
+
+          annotations:
+            summary: "High memory usage on worker node"  # Short alert title
+            description: "Worker node {{ $labels.instance }} memory usage has exceeded 85% for 5 minutes."  # Detailed alert message
+
+        # ALERT 3: Detect high root filesystem usage on worker nodes
+        - alert: HighNodeDiskUsage
+
+          # Calculates disk usage percentage for the root filesystem
+          expr: |
+            100 * (
+              1 -
+              node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs", mountpoint="/"}
+              /
+              node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs", mountpoint="/"}
+            ) > 90
+
+          for: 5m                   # Disk usage must remain above 90% for 5 minutes
+
+          labels:
+            severity: warning       # Classifies this alert as a warning
+
+          annotations:
+            summary: "High disk usage on worker node"  # Short alert title
+            description: "Worker node {{ $labels.instance }} root filesystem usage has exceeded 90% for 5 minutes."  # Detailed alert message
+
+    # Second group: alerts related to South Kitch application workloads
+    - name: south-kitch.application.alerts
+
+      # Contains individual application monitoring alert rules
+      rules:
+
+        # ALERT 4: Detect repeated container restarts
+        - alert: SouthKitchPodRestarts
+
+          # Checks container restart counts in the South Kitch namespace
+          expr: |
+            increase(kube_pod_container_status_restarts_total{
+              namespace="south-kitch-dev"
+            }[15m]) >= 3
+
+          for: 2m                   # Condition must remain true for 2 minutes
+
+          labels:
+            severity: warning       # Classifies this alert as a warning
+
+          annotations:
+            summary: "South Kitch application container restarting"  # Short alert title
+            description: "Container {{ $labels.container }} in Pod {{ $labels.pod }} has restarted at least 3 times in the last 15 minutes."  # Identifies the affected container and Pod
+
+        # ALERT 5: Detect unavailable application Deployment replicas
+        - alert: SouthKitchDeploymentUnavailable
+
+          # Checks whether any Deployment has unavailable replicas
+          expr: |
+            kube_deployment_status_replicas_unavailable{
+              namespace="south-kitch-dev"
+            } > 0
+
+          for: 2m                   # Unavailable replicas must remain above zero for 2 minutes
+
+          labels:
+            severity: critical      # Classifies this alert as critical
+
+          annotations:
+            summary: "South Kitch deployment has unavailable replicas"  # Short alert title
+            description: "Deployment {{ $labels.deployment }} has unavailable replicas in namespace south-kitch-dev."  # Identifies the affected Deployment
