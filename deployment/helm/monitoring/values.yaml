@@ -59,6 +59,8 @@ alertmanager:
           - to: 'pradeepmathew115@gmail.com'
             send_resolved: true
 
+      - name: 'null'
+
   alertmanagerSpec:
     # Mount the Kubernetes Secret inside Alertmanager
     secrets:
