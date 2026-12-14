@@ -61,3 +61,89 @@ prometheus-node-exporter:
     limits:
       cpu: 200m
       memory: 128Mi
+
+# ==========================================
+# South Kitch Custom Prometheus Alert Rules
+# ==========================================
+
+additionalPrometheusRulesMap:
+
+  south-kitch-alerts:
+    groups:
+
+      # Worker node monitoring alerts
+      - name: south-kitch.node.alerts
+        rules:
+
+          # Alert when CPU usage exceeds 85%
+          - alert: HighNodeCPUUsage
+            expr: |
+              100 * (1 - avg by (instance) (
+                rate(node_cpu_seconds_total{mode="idle"}[5m])
+              )) > 85
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "High CPU usage on worker node"
+              description: "Worker node {{ $labels.instance }} CPU usage has exceeded 85% for 5 minutes."
+
+          # Alert when memory usage exceeds 85%
+          - alert: HighNodeMemoryUsage
+            expr: |
+              100 * (1 -
+                node_memory_MemAvailable_bytes /
+                node_memory_MemTotal_bytes
+              ) > 85
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "High memory usage on worker node"
+              description: "Worker node {{ $labels.instance }} memory usage has exceeded 85% for 5 minutes."
+
+          # Alert when root filesystem usage exceeds 90%
+          - alert: HighNodeDiskUsage
+            expr: |
+              100 * (
+                1 -
+                node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs", mountpoint="/"}
+                /
+                node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs", mountpoint="/"}
+              ) > 90
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "High disk usage on worker node"
+              description: "Worker node {{ $labels.instance }} root filesystem usage has exceeded 90% for 5 minutes."
+
+      # South Kitch application monitoring alerts
+      - name: south-kitch.application.alerts
+        rules:
+
+          # Alert when a container restarts at least 3 times
+          - alert: SouthKitchPodRestarts
+            expr: |
+              increase(kube_pod_container_status_restarts_total{
+                namespace="south-kitch-dev"
+              }[15m]) >= 3
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: "South Kitch application container restarting"
+              description: "Container {{ $labels.container }} in Pod {{ $labels.pod }} has restarted at least 3 times in the last 15 minutes."
+
+          # Alert when a Deployment has unavailable replicas
+          - alert: SouthKitchDeploymentUnavailable
+            expr: |
+              kube_deployment_status_replicas_unavailable{
+                namespace="south-kitch-dev"
+              } > 0
+            for: 2m
+            labels:
+              severity: critical
+            annotations:
+              summary: "South Kitch deployment has unavailable replicas"
+              description: "Deployment {{ $labels.deployment }} has unavailable replicas in namespace south-kitch-dev."
