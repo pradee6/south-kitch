@@ -67,5 +67,11 @@ ports:
   order: 3000
   # Order Node.js application listens on port 3000.
   # Auth service configuration.
+# Auth service configuration.
 auth:
   otpDevMode: true
+
+# AWS Application Load Balancer Ingress configuration.
+ingress:
+  enabled: true
+  certificateArn: arn:aws:acm:ap-south-1:040189802849:certificate/435efc59-e228-4438-8d6e-ad9dd5605241
